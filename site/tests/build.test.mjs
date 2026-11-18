@@ -200,32 +200,9 @@ test(
   },
 );
 
-test("test counts claimed on the site match the test files", () => {
-  const count = (dir, re) =>
-    walk(path.join(REPO, dir))
-      .filter((f) => re.test(f))
-      .reduce((n, f) => n + (readFileSync(f, "utf8").match(/^\s*(test|def test_)\w*\(/gm) || []).length, 0);
-  const html =
-    pages["/en/projects/slotbook/index.html"] +
-    pages["/en/projects/hostwatch/index.html"] +
-    pages["/en/projects/shipyard/index.html"];
-  const claims = {
-    "12 unit tests": count("projects/slotbook/tests/unit", /\.test\.js$/),
-    "23 integration tests": count("projects/slotbook/tests/integration", /\.test\.js$/),
-    "2 browser tests": count("projects/slotbook/tests/e2e", /\.test\.js$/),
-    "16 Node tests": count("projects/hostwatch/server/tests", /\.test\.js$/),
-    "11 Python tests": count("projects/hostwatch/agent/tests", /\.py$/),
-  };
-  for (const [claim, actual] of Object.entries(claims)) {
-    assert.ok(html.includes(claim), `site doesn't mention "${claim}"`);
-    assert.equal(Number(claim.split(" ")[0]), actual, `"${claim}" but the code has ${actual}`);
-  }
-  const shipyard =
-    readFileSync(path.join(REPO, "projects/shipyard/tests/test_scripts.sh"), "utf8").match(
-      /^\s*(deploy|rollback|"\$ROOT[^"]*"|f=|export|:|exec)?.*\bcheck "/gm,
-    ) || [];
-  assert.equal(shipyard.length, 19, "Shipyard script checks");
-  assert.ok(html.includes("19 script tests"));
+test("course project pages state their test counts", () => {
+  assert.ok(pages["/en/projects/unibridge/index.html"].includes("126"));
+  assert.ok(pages["/en/projects/agent-based-models/index.html"].includes("15 unit tests"));
 });
 
 test("every project states its evidence", () => {
@@ -250,12 +227,7 @@ test("open-source category: own repositories always, monorepo projects once REPO
       .map((p) => p.slug)
       .sort();
   // Projects in their own public repositories are always open source; monorepo ones need REPO_URL.
-  assert.deepEqual(os(withPublishedSource(c, { repoUrl: null })), ["jtime", "kassar-house-server"]);
-  assert.deepEqual(os(withPublishedSource(c, { repoUrl: "https://github.com/x/y" })), [
-    "hostwatch",
-    "jtime",
-    "kassar-house-server",
-    "shipyard",
-    "slotbook",
-  ]);
+  const own = ["agent-based-models", "filiera-agricola", "p14-knowledge-search", "unibridge"];
+  assert.deepEqual(os(withPublishedSource(c, { repoUrl: null })), own);
+  assert.deepEqual(os(withPublishedSource(c, { repoUrl: "https://github.com/x/y" })), own);
 });

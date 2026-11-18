@@ -27,41 +27,45 @@ export default {
     {
       title: "Linguaggi",
       items: [
-        ["Python", L, "Backend RAG di Hyperlean (FastAPI); agente di Hostwatch"],
-        ["TypeScript / JavaScript", L, "Edge function di Buon Gusto e Prontix; Slotbook, Hostwatch"],
+        ["Python", L, "Backend RAG di Hyperlean (FastAPI); UniBridge, P14, modelli ad agenti"],
+        ["TypeScript / JavaScript", L, "Edge function e web app di Buon Gusto e Prontix"],
         ["SQL e PL/pgSQL", L, "Buon Gusto: 25 funzioni nel database, vincoli e policy di accesso"],
         ["VB.NET", L, "Integrazione nel client desktop di Hyperlean"],
-        ["Java, C++", L, "Corsi universitari e corsi online"],
+        ["Java", L, "Filiera Agricola: backend REST in Spring Boot"],
+        ["C++", L, "Corso online"],
       ],
     },
     {
       title: "AI e dati",
       items: [
-        ["Retrieval-augmented generation", L, "Assistente Hyperlean; risposte di Buon Gusto basate su menu e ordini"],
+        ["Retrieval-augmented generation", L, "Assistente Hyperlean; risposte di Buon Gusto; citazioni di UniBridge"],
         ["OpenAI API, embedding", L, "Hyperlean, Buon Gusto, Prontix; modello di riserva"],
-        ["Database vettoriale Qdrant", L, "Hyperlean: collection per documenti, sviluppo e glossario"],
+        ["Database vettoriale Qdrant", L, "Hyperlean; ricerca ibrida di UniBridge e P14"],
+        ["Valutazione della ricerca (nDCG, test set congelati)", L, "UniBridge, P14"],
         ["Ingestion di documenti (PDF, Excel)", L, "Pipeline di estrazione e normalizzazione di Hyperlean"],
         ["Controllo di costi e abusi", L, "Quote su Redis in Hyperlean; limiti su Postgres in Buon Gusto"],
+        ["Modellazione ad agenti (Mesa)", L, "Modelli dell'incendio in laboratorio e tumore–sistema immunitario"],
       ],
     },
     {
       title: "Backend",
       items: [
-        ["FastAPI", L, "API RAG di Hyperlean con ruoli e health check"],
-        ["PostgreSQL", L, "Buon Gusto (Postgres 17); Slotbook (Postgres 16, migrazioni proprie)"],
+        ["FastAPI", L, "API RAG di Hyperlean con ruoli e health check; UniBridge"],
+        ["Spring Boot, JPA", L, "Filiera Agricola"],
+        ["PostgreSQL", L, "Buon Gusto (Postgres 17)"],
         ["Supabase: Auth, RLS, Edge Functions", L, "Buon Gusto, Prontix"],
-        ["API REST e OpenAPI", L, "Hyperlean (Swagger UI); Slotbook, Hostwatch"],
+        ["API REST e OpenAPI", L, "Hyperlean (Swagger UI); Filiera Agricola, UniBridge"],
         ["Redis", L, "Rate limit e quote di token per utente in Hyperlean"],
-        ["Tempo reale: SSE, Web Push", L, "Notifiche di Buon Gusto; flusso live di Hostwatch"],
+        ["Tempo reale: Web Push", L, "Notifiche di Buon Gusto"],
+        ["Modelli di processo: BPMN, Reti di Petri", L, "Procedura della borsa di studio in UniBridge"],
       ],
     },
     {
       title: "Linux, cloud e delivery",
       items: [
-        ["AWS EC2, security group", L, "Backend e Qdrant di Hyperlean; runbook di Shipyard"],
-        ["Docker e Docker Compose", L, "Qdrant in Hyperlean; stack di produzione di Shipyard"],
-        ["Hardening Linux (UFW, SSH, aggiornamenti)", L, "Host EC2 di Hyperlean; bootstrap di Shipyard"],
-        ["CI/CD con GitHub Actions", L, "Shipyard: test, scansioni, approvazione manuale, rollback"],
+        ["AWS EC2, security group", L, "Backend e Qdrant di Hyperlean"],
+        ["Docker e Docker Compose", L, "Qdrant in Hyperlean; UniBridge e P14"],
+        ["Hardening Linux (UFW, SSH, aggiornamenti)", L, "Host EC2 di Hyperlean"],
         ["Netlify", L, "Buon Gusto (dominio proprio), Prontix, Stepvia, questo sito"],
       ],
     },
@@ -103,7 +107,7 @@ export default {
       when: "lug 2026 – oggi",
       title: "Laurea magistrale in Computer Science (LM-18)",
       org: "Università di Camerino",
-      note: null,
+      note: "Curriculum Artificial Intelligence. Progetti dei corsi: UniBridge, P14, modelli ad agenti in Mesa.",
     },
     {
       when: "2023 – 2026",
@@ -575,6 +579,192 @@ export default {
         ["Esposizione di rete: solo Caddy espone porte", L, "docker compose config risolto"],
         ["I workflow girano su GitHub Actions", L, "Non eseguiti: repository non pubblicato"],
         ["Gira su EC2 con certificati reali", L, "Non pubblicato"],
+      ],
+    },
+    unibridge: {
+      title: "UniBridge",
+      summary:
+        "Un assistente multilingue per studenti internazionali in Italia: risponde nella lingua della domanda partendo dai documenti ufficiali italiani (bando ERDIS per la borsa di studio, regole dell'Università di Camerino, circolari ministeriali), cita ogni frase e dice quando non sa.",
+      status: "Progetto della magistrale",
+      role: "Unico autore: idea, corpus, valutazione, modello della procedura, relazione",
+      problem:
+        "Gli studenti internazionali devono seguire regole scritte solo in italiano: il bando ERDIS Marche per la borsa di studio, la guida e i regolamenti dell'università, la circolare ministeriale sugli studenti stranieri. Una lettura sbagliata può costare una borsa o un permesso di soggiorno. La ricerca per parole chiave non li aiuta: sulle domande di test in arabo, BM25 sui documenti italiani non ha trovato nessun passaggio rilevante.",
+      users: [
+        "Studenti internazionali dell'Università di Camerino che chiedono nella propria lingua.",
+        "Personale degli uffici borse di studio, studenti e relazioni internazionali, che vede le proprie note interne e riceve email già verificate invece di domande ripetute.",
+      ],
+      features: [
+        "Domande in 17 lingue; risposte nella lingua della domanda con una citazione per ogni frase e accanto l'originale italiano.",
+        "Ricerca ibrida (BM25 ed embedding multilingua) più traduzione della domanda in italiano e fusione delle classifiche.",
+        "Un verificatore che elimina ogni frase senza una citazione valida che la sostenga; alle domande fuori ambito risponde «non lo so».",
+        "Quando i documenti non bastano, una email formale in italiano preparata per l'ufficio giusto, mai inviata in automatico.",
+        "Una guida alla borsa di studio basata su un modello BPMN del bando: regole fisse di idoneità (crediti, ISEE, ISPE, scadenze), ognuna con il suo articolo, una checklist personale e un calendario .ics. Nessun LLM coinvolto.",
+        "Ruoli (visitatore, studente, personale degli uffici) applicati dentro il retrieval, così le note riservate non arrivano mai all'utente sbagliato.",
+      ],
+      diagram: {
+        title: "Architettura di UniBridge: demo, API, ricerca, archivi e modello opzionale",
+        caption:
+          "Tutto gira su una sola macchina, con Docker per Qdrant. Senza modello le risposte sono estrattive: frasi in italiano copiate dai documenti.",
+      },
+      decisions: [
+        {
+          title: "Tradurre la domanda, non i documenti",
+          body: "Il corpus resta in italiano, così ogni citazione rimanda al testo ufficiale. La domanda viene tradotta in italiano e le due classifiche vengono fuse: nDCG@10 è passato da 0,41 a 0,51 sulle 102 domande di test congelate (p = 0,0012) e da 0,36 a 0,48 su 616 domande in altre 14 lingue.",
+        },
+        {
+          title: "Ogni frase deve meritarsi la sua citazione",
+          body: "Un verificatore rimuove le frasi la cui citazione manca o non le sostiene. La precisione delle citazioni è salita da 0,41 (estrattivo) a 0,78 con il modello, e ogni domanda fuori ambito del test set ha ricevuto «non lo so».",
+        },
+        {
+          title: "La procedura della borsa è un modello verificato, non un prompt",
+          body: "Il bando ERDIS è modellato in BPMN e verificato come workflow net sound (controllo dello spazio degli stati proprio più WOFLAN di pm4py). L'idoneità viene da regole fisse con il numero dell'articolo, così la guida non improvvisa mai; 15 scenari di test su 15 sono corretti.",
+        },
+      ],
+      testing:
+        "126 test `pytest` passano. Retrieval e risposte sono misurati su test set congelati prima della messa a punto: 102 domande (42 in italiano dalle FAQ ufficiali, 30 in inglese, 30 in arabo) e altre 616 in 14 lingue. La lingua della domanda viene riconosciuta correttamente nel 99,8% dei casi.",
+      deployment:
+        "Gira in locale: Qdrant in Docker, l'API con uvicorn e la demo Streamlit. Con gpt-4o-mini una risposta verificata costa circa 0,0003 USD; tutta la valutazione è costata 0,40 USD.",
+      limitations: [
+        "Un prototipo del corso, non ancora usato da studenti reali.",
+        "Il corpus copre Camerino ed ERDIS Marche; altre università richiedono i propri documenti.",
+        "Sei note riservate sono sintetiche e indicate come tali.",
+      ],
+      roadmap: [
+        "Generazione delle risposte con un modello locale (GLM-4.7-Flash in LM Studio) su GPU, così nessuna domanda lascia la macchina.",
+        "Condividere una demo online con un piccolo gruppo di studenti e misurare domande reali.",
+      ],
+      contribution:
+        "Progetto individuale per Complex Systems Design (Prof. Flavio Corradini). Ahmad ha scelto il problema, raccolto il corpus, scritto i test set, modellato la procedura e scritto la relazione; l'implementazione è stata assistita da AI ed è coperta dai test sopra.",
+      ledger: [
+        [
+          "17 lingue, citazioni, verificatore, email all'ufficio, guida alla borsa, ruoli",
+          L,
+          "README e src/ del repository, 18 nov 2026",
+        ],
+        ["Risultati di retrieval, citazioni e lingue", L, "Risultati in eval/ nel repository"],
+        ["126 test passano", L, "README, esecuzione di pytest registrata dall'autore"],
+        ["Modello locale in LM Studio", L, "In corso, non ancora nel repository"],
+      ],
+    },
+    "p14-knowledge-search": {
+      title: "P14 · Intelligent Search Across Organizational Knowledge",
+      summary:
+        "Un servizio di ricerca locale sui documenti di un'organizzazione che trova i passaggi per significato e per parola chiave, mostra a ogni utente solo ciò che può vedere e cita documento, versione, sezione e pagina per ogni risultato. UniBridge è costruito sopra di esso.",
+      status: "Progetto della magistrale",
+      role: "Unico autore: progettazione, valutazione e relazione",
+      problem:
+        "Le persone cercano con parole di tutti i giorni, i documenti ufficiali usano il linguaggio giuridico, e la ricerca per parole chiave manca la risposta. Il framework AI Puzzle del corso descrive 26 progetti AI collegabili; P14 è il nodo centrale che indicizza i documenti per alcuni di essi e risponde alle ricerche di altri.",
+      users: [
+        "Il personale di un ente pubblico fittizio, Ente Demo: 32 atti ufficiali italiani reali più 25 documenti interni sintetici, indicati come tali.",
+        "Altri componenti dell'AI Puzzle (due implementati come consumer mock funzionanti) che chiamano l'API di ricerca.",
+      ],
+      features: [
+        "Ricerca ibrida: BM25 ed embedding multilingua fusi con reciprocal rank fusion.",
+        "Filtro sui permessi dentro entrambi i retriever, non dopo.",
+        "Fonte esatta per ogni passaggio: documento, versione, sezione, pagina e offset dei caratteri.",
+        "«insufficient_evidence» invece di tirare a indovinare quando le prove sono deboli.",
+        "Parsing sicuro di PDF, DOCX, HTML e TXT (limiti di dimensione, macro, XXE, zip bomb, PDF cifrati).",
+      ],
+      decisions: [
+        {
+          title: "Misurare prima di mettere a punto",
+          body: "Il test set è stato congelato prima di qualsiasi messa a punto. La ricerca ibrida ha raggiunto nDCG@10 0,60 contro 0,45 della ricerca per parole chiave (p = 0,0001); sulle domande parafrasate 0,47 contro 0,16.",
+        },
+        {
+          title: "Dichiarare l'obiettivo mancato",
+          body: "L'obiettivo del progetto, fonte corretta tra le prime 3 per almeno l'80% delle domande, non è stato raggiunto (76,7%). La relazione analizza il perché invece di spostare l'obiettivo.",
+        },
+      ],
+      testing:
+        "Zero fughe di permessi su 18.576 controlli di accesso; tempo di risposta mediano di circa 47 ms su un portatile. Test unitari e delle API con `pytest`.",
+      deployment:
+        "Un servizio FastAPI, un container Qdrant e un file SQLite, tutto in locale; nessun servizio a pagamento.",
+      limitations: [
+        "Non misurato con utenti reali né con valutazioni umane della qualità delle fonti.",
+        "Ancora senza reranker cross-encoder e senza identity provider.",
+      ],
+      roadmap: ["Riutilizzato come motore di ricerca di UniBridge."],
+      contribution:
+        "Progetto individuale per Complex Systems Design (Prof. Flavio Corradini); implementazione assistita da AI.",
+      ledger: [
+        ["Ricerca ibrida, filtro permessi, citazioni, parsing sicuro", L, "README e src/ del repository"],
+        ["Risultati di nDCG, controlli sulle fughe e latenza", L, "Relazione ed eval/ nel repository"],
+      ],
+    },
+    "agent-based-models": {
+      title: "Modelli ad agenti in Mesa",
+      summary:
+        "Due progetti di gruppo per Agent-Based Adaptive Modelling: il microambiente tumore–sistema immunitario, e un incendio in un laboratorio universitario dove rilevatori, un dispatcher, soccorritori e occupanti agiscono in base a ciò che vedono e a messaggi radio che possono arrivare in ritardo o perdersi.",
+      status: "Progetti della magistrale",
+      role: "Membro del gruppo (tre studenti)",
+      problem:
+        "Chi dovrebbe coordinare un'emergenza in laboratorio, e cosa succede quando i messaggi si perdono o l'allarme è in ritardo? Il secondo assignment risponde con un modello ed esperimenti appaiati; il primo modella come cellule immunitarie e tumore interagiscono nel loro microambiente.",
+      users: ["Docenti del corso e studenti che studiano il coordinamento multi-agente."],
+      features: [
+        "Incendio in laboratorio: un piano 40 × 20 con quattro laboratori, campi di fuoco e fumo, percorsi BFS e uscite.",
+        "Rilevatori che mancano il 10% delle letture, un dispatcher, soccorritori con estintori limitati e occupanti che si seguono a vicenda e fanno la fila alle porte.",
+        "Messaggi radio con ritardo e perdita, e una mappa delle convinzioni per ogni soccorritore.",
+        "Un simulatore nel browser su localhost dove tutte le regole girano in Python.",
+        "Modello tumore–sistema immunitario: un ABM del microambiente tumorale con simulazione nel browser, presentato in aula in inglese.",
+      ],
+      decisions: [
+        {
+          title: "Esperimenti appaiati, non singole esecuzioni",
+          body: "Ogni condizione gira 30 volte sugli stessi seed, così tutte affrontano gli stessi incendi e le stesse persone, e le differenze sono testate con il test di Wilcoxon per dati appaiati, con correzione di Holm. Con un incendio il dispatcher ha ridotto le celle bruciate da 67,4 a 8,4 (p < 0,001).",
+        },
+        {
+          title: "Un modello abbastanza semplice da spiegare",
+          body: "Il gruppo ha tolto la parte di apprendimento e un protocollo di negoziazione e ha confrontato solo nessuna comunicazione contro dispatcher centrale, così ogni risultato si può ricondurre a una regola.",
+        },
+      ],
+      testing: "15 test unitari per il modello del laboratorio (`python -m unittest`).",
+      deployment:
+        "Gira in locale: `run_gui.py` serve il simulatore su localhost; gli esperimenti scrivono tabelle CSV e grafici.",
+      limitations: ["Un modello didattico con parametri inventati, non uno strumento di sicurezza validato."],
+      roadmap: ["Aggiungere il link al repository tumore–sistema immunitario quando sarà pubblico."],
+      contribution:
+        "Lavoro di gruppo con Naol Berhanu e Alessandro Ciccotti; il repository del laboratorio è sull'account GitHub di Ahmad.",
+      ledger: [
+        ["Modello dell'incendio, esperimenti e risultati", L, "README, codice e results/ di lab-incident-abm"],
+        ["Modello tumore–sistema immunitario", L, "Repository non pubblico"],
+      ],
+    },
+    "filiera-agricola": {
+      title: "Filiera Agricola",
+      summary:
+        "Il backend di una piattaforma per la filiera agricola locale: produttori, trasformatori, curatori e distributori pubblicano prodotti, certificati, pacchetti ed eventi, e gli acquirenti ordinano tramite un'API REST documentata con Swagger.",
+      status: "Progetto della triennale",
+      role: "Coautore (due studenti): modello UML, gestione di eccezioni e sicurezza, backend",
+      problem:
+        "I prodotti agricoli locali perdono valore quando chi compra non vede da dove vengono. Il corso di Ingegneria del Software chiedeva una piattaforma che tracciasse produzione, trasformazione e vendita, e aiutasse a organizzare eventi locali come fiere e visite alle aziende.",
+      users: [
+        "Sette ruoli: acquirente, produttore, trasformatore, curatore, animatore, distributore di tipicità e gestore della piattaforma.",
+      ],
+      features: [
+        "52 endpoint REST in 14 controller: aziende, prodotti, trasformazioni, certificati, pacchetti, annunci del marketplace, ordini, eventi e biglietti.",
+        "Accesso con JWT e permessi per ruolo.",
+        "Certificati emessi con regole diverse per produttori, trasformatori e curatori.",
+        "Swagger UI e console H2 su localhost, più una collection Postman pronta.",
+      ],
+      decisions: [
+        {
+          title: "Design pattern dove il dominio cambia",
+          body: "Builder per i diversi tipi di utente, Strategy con una Factory per le regole dei certificati per tipo di certificatore, Repository per la persistenza e DTO con mapper al confine dell'API, in un'architettura a livelli controller, service e repository.",
+        },
+        {
+          title: "Prima il modello",
+          body: "Casi d'uso e diagramma delle classi del dominio sono stati disegnati in Visual Paradigm prima del codice e tenuti nel repository.",
+        },
+      ],
+      testing: "Testato a mano con Swagger UI e la collection Postman; un test automatico.",
+      deployment: "Gira in locale con Gradle sulla porta 8080 e un database H2 in memoria.",
+      limitations: ["Pochi test automatici.", "Database in memoria: i dati si perdono al riavvio."],
+      roadmap: ["Test di integrazione per ogni controller e un profilo PostgreSQL."],
+      contribution:
+        "Progetto in coppia con Basil Elsaid, ospitato sul suo account; i commit di Ahmad riguardano il modello UML e la gestione delle eccezioni e della sicurezza dell'API.",
+      ledger: [
+        ["Endpoint, ruoli, pattern e tecnologie", L, "Codice e README del repository, 18 nov 2026"],
+        ["Contributo di Ahmad", L, "Cronologia dei commit"],
       ],
     },
     stepvia: {

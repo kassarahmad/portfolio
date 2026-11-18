@@ -34,41 +34,45 @@ export const skillGroups = [
   {
     title: "Languages",
     items: [
-      ["Python", "work", "Hyperlean RAG backend (FastAPI); Hostwatch agent"],
-      ["TypeScript / JavaScript", "work", "Buon Gusto and Prontix edge functions; Slotbook, Hostwatch"],
+      ["Python", "work", "Hyperlean RAG backend (FastAPI); UniBridge, P14, agent-based models"],
+      ["TypeScript / JavaScript", "work", "Buon Gusto and Prontix edge functions and web apps"],
       ["SQL and PL/pgSQL", "work", "Buon Gusto: 25 database functions, constraints and access policies"],
       ["VB.NET", "work", "Hyperlean desktop client integration"],
-      ["Java, C++", "cv", "University coursework and online courses"],
+      ["Java", "project", "Filiera Agricola: Spring Boot REST backend"],
+      ["C++", "cv", "Online course"],
     ],
   },
   {
     title: "AI and data",
     items: [
-      ["Retrieval-augmented generation", "work", "Hyperlean assistant; Buon Gusto menu and order grounding"],
+      ["Retrieval-augmented generation", "work", "Hyperlean assistant; Buon Gusto grounding; UniBridge citations"],
       ["OpenAI API, embeddings", "work", "Hyperlean, Buon Gusto, Prontix; model fallback"],
-      ["Qdrant vector database", "work", "Hyperlean: documents, dev and glossary collections"],
+      ["Qdrant vector database", "work", "Hyperlean; UniBridge and P14 hybrid search"],
+      ["Search evaluation (nDCG, frozen test sets)", "project", "UniBridge, P14"],
       ["Document ingestion (PDF, Excel)", "work", "Hyperlean extraction and normalisation pipeline"],
       ["Cost and abuse controls", "work", "Redis quotas at Hyperlean; Postgres limits at Buon Gusto"],
+      ["Agent-based modelling (Mesa)", "project", "Lab fire and tumour–immune models"],
     ],
   },
   {
     title: "Backend",
     items: [
-      ["FastAPI", "work", "Hyperlean RAG API with roles and health checks"],
-      ["PostgreSQL", "work", "Buon Gusto (Postgres 17); Slotbook (Postgres 16, own migrations)"],
+      ["FastAPI", "work", "Hyperlean RAG API with roles and health checks; UniBridge"],
+      ["Spring Boot, JPA", "project", "Filiera Agricola"],
+      ["PostgreSQL", "work", "Buon Gusto (Postgres 17)"],
       ["Supabase: Auth, RLS, Edge Functions", "work", "Buon Gusto, Prontix"],
-      ["REST APIs and OpenAPI", "work", "Hyperlean (Swagger UI); Slotbook, Hostwatch"],
+      ["REST APIs and OpenAPI", "work", "Hyperlean (Swagger UI); Filiera Agricola, UniBridge"],
       ["Redis", "work", "Hyperlean per-user rate limits and token quotas"],
-      ["Real-time: SSE, Web Push", "work", "Buon Gusto notifications; Hostwatch live stream"],
+      ["Real-time: Web Push", "work", "Buon Gusto notifications"],
+      ["Process models: BPMN, Petri nets", "project", "UniBridge scholarship procedure"],
     ],
   },
   {
     title: "Linux, cloud and delivery",
     items: [
-      ["AWS EC2, security groups", "work", "Hyperlean backend and Qdrant; Shipyard runbook"],
-      ["Docker and Docker Compose", "work", "Qdrant at Hyperlean; Shipyard production stack"],
-      ["Linux hardening (UFW, SSH, updates)", "work", "Hyperlean EC2 host; Shipyard bootstrap"],
-      ["CI/CD with GitHub Actions", "project", "Shipyard: tests, scans, approval gate, rollback"],
+      ["AWS EC2, security groups", "work", "Hyperlean backend and Qdrant"],
+      ["Docker and Docker Compose", "work", "Qdrant at Hyperlean; UniBridge and P14"],
+      ["Linux hardening (UFW, SSH, updates)", "work", "Hyperlean EC2 host"],
       ["Netlify", "work", "Buon Gusto (custom domain), Prontix, Stepvia, this site"],
     ],
   },
@@ -111,7 +115,12 @@ export const experience = [
 ];
 
 export const education = [
-  { when: "Jul 2026 – now", title: "MSc in Computer Science (LM-18)", org: "University of Camerino", note: null },
+  {
+    when: "Jul 2026 – now",
+    title: "MSc in Computer Science (LM-18)",
+    org: "University of Camerino",
+    note: "Artificial Intelligence curriculum. Course projects: UniBridge, P14, agent-based models in Mesa.",
+  },
   {
     when: "2023 – 2026",
     title: "BSc in Computer Science (L-31)",

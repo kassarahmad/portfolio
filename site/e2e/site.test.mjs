@@ -76,15 +76,15 @@ test("project filters show matching projects and keep the choice in the URL", as
   assert.equal((await visible()).length, TOTAL);
   await page.getByRole("button", { name: /^Cloud\/DevOps/ }).click();
   assert.deepEqual(await visible(), titles("en", "cloud"));
-  assert.ok((await visible()).includes("kassar-house-server"));
+  assert.ok((await visible()).includes("RAG assistant for industrial cost estimation"));
   assert.match(page.url(), /category=cloud/);
   assert.equal(await page.getByRole("button", { name: /^Cloud\/DevOps/ }).getAttribute("aria-pressed"), "true");
   await page.getByRole("button", { name: /^Open Source/ }).click();
-  // JTime and kassar-house-server are public repositories; the monorepo projects join once REPO_URL is set.
+  // Course projects live in their own public repositories.
   assert.deepEqual(await visible(), titles("en", "open-source"));
-  assert.ok(["JTime", "kassar-house-server"].every((t) => titles("en", "open-source").includes(t)));
+  assert.ok(["UniBridge", "Filiera Agricola"].every((t) => titles("en", "open-source").includes(t)));
   await page.goto(`${BASE}/en/projects/?category=ai`);
-  assert.deepEqual(await visible(), ["Pizzeria Buon Gusto", "Prontix", "RAG assistant for industrial cost estimation"]);
+  assert.deepEqual(await visible(), titles("en", "ai"));
   await page.close();
 });
 
@@ -148,7 +148,7 @@ test("keyboard: the first Tab reaches the skip link, which moves focus to the co
 });
 
 test("case-study screenshots load and decode", async () => {
-  for (const path of ["/en/projects/slotbook/", "/ar/projects/hostwatch/"]) {
+  for (const path of ["/en/projects/hyperlean-rag-assistant/", "/ar/projects/buongusto-aspio/"]) {
     const { page } = await open(path);
     const imgs = page.locator("figure.shot img");
     for (let i = 0; i < (await imgs.count()); i++) {
@@ -160,16 +160,20 @@ test("case-study screenshots load and decode", async () => {
 });
 
 test("case studies render their diagram and evidence table", async () => {
-  const { page } = await open("/en/projects/slotbook/");
-  assert.ok(await page.getByRole("img", { name: "Slotbook request path" }).isVisible());
+  const { page } = await open("/en/projects/unibridge/");
+  assert.ok(
+    await page
+      .getByRole("img", { name: "UniBridge architecture: demo, API, search pipeline, stores and optional model" })
+      .isVisible(),
+  );
   assert.ok((await page.locator("table.ledger tbody tr").count()) >= 4);
   await page.close();
 });
 
 test("language switcher keeps the current page, remembers the choice and Arabic is right-to-left", async () => {
-  const { page } = await open("/en/projects/slotbook/");
+  const { page } = await open("/en/projects/unibridge/");
   await page.locator('.langs a[data-lang="ar"]').click();
-  await page.waitForURL(/\/ar\/projects\/slotbook\/$/);
+  await page.waitForURL(/\/ar\/projects\/unibridge\/$/);
   assert.equal(await page.evaluate(() => document.documentElement.dir), "rtl");
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).direction), "rtl");
   const cookies = await page.context().cookies();
@@ -344,7 +348,7 @@ async function contrastProblems(page) {
 }
 
 test("accessibility: text contrast meets WCAG AA in light and dark, in every language", async () => {
-  const paths = ["/", "/projects/", "/cv/", "/projects/slotbook/", "/projects/hyperlean-rag-assistant/", "/privacy/"];
+  const paths = ["/", "/projects/", "/cv/", "/projects/unibridge/", "/projects/hyperlean-rag-assistant/", "/privacy/"];
   for (const scheme of ["light", "dark"]) {
     for (const l of LANGS) {
       for (const p of paths) {
@@ -388,11 +392,7 @@ test(
   "case studies link to their source on GitHub once the repository is public",
   { skip: !REPO_URL && "built without REPO_URL" },
   async () => {
-    for (const [slug, dir] of [
-      ["slotbook", "slotbook"],
-      ["hostwatch", "hostwatch"],
-      ["shipyard", "shipyard"],
-    ]) {
+    for (const [slug, dir] of []) {
       const { page } = await open(`/en/projects/${slug}/`);
       const href = await page.locator(`a[href="${REPO_URL}/tree/main/projects/${dir}"]`).first().getAttribute("href");
       assert.ok(href, slug);
@@ -404,8 +404,8 @@ test(
 test("projects with their own public repository link to it in every language", async () => {
   for (const l of LANGS) {
     for (const [slug, repo] of [
-      ["jtime", "https://github.com/kassarahmad/JTIME"],
-      ["kassar-house-server", "https://github.com/kassarahmad/kassar-house-server"],
+      ["unibridge", "https://github.com/kassarahmad/unibridge"],
+      ["filiera-agricola", "https://github.com/BasilElsaid/filiera-agricola"],
     ]) {
       const { page } = await open(`/${l}/projects/${slug}/`);
       assert.equal((await page.locator(`a[href="${repo}"]`).count()) > 0, true, `${l} ${slug}`);
