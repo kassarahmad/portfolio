@@ -128,4 +128,67 @@
     }
     apply(fromUrl());
   }
+
+  // ---- Motion: everything below is decoration. Pages work and read the same without it.
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Header gets a hairline once the page has scrolled.
+  const header = document.querySelector(".site-header");
+  const mosaic = document.querySelector(".mosaic");
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const y = window.scrollY;
+    header?.classList.toggle("scrolled", y > 8);
+    if (mosaic && !calm && y < 1400) mosaic.style.setProperty("--sy", String(Math.round(y)));
+  };
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(onScroll);
+      }
+    },
+    { passive: true },
+  );
+  onScroll();
+
+  // Count the stat numbers up from zero the first time they are seen.
+  const countUp = (el) => {
+    const to = Number(el.dataset.to);
+    if (!Number.isFinite(to) || calm) return;
+    const start = performance.now();
+    const dur = 900 + to * 40;
+    const step = (now) => {
+      const k = Math.min(1, (now - start) / dur);
+      el.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    el.textContent = "0";
+    requestAnimationFrame(step);
+  };
+
+  // Reveal blocks as they enter the viewport. Without IntersectionObserver, show everything.
+  const revealables = [...document.querySelectorAll(".rv")];
+  if (calm || !("IntersectionObserver" in window)) {
+    revealables.forEach((el) => el.classList.add("in"));
+  } else {
+    let order = 0;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const el = e.target;
+          // Small stagger for items that arrive together.
+          setTimeout(() => el.classList.add("in"), (order++ % 6) * 70);
+          el.querySelectorAll("[data-to]").forEach(countUp);
+          io.unobserve(el);
+        }
+        order = 0;
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+    );
+    revealables.forEach((el) => io.observe(el));
+  }
 })();

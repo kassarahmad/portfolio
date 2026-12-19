@@ -1,0 +1,4 @@
+Fonts in this folder are distributed under the SIL Open Font License 1.1
+(https://openfontlicense.org): Fraunces (Undercase Type), Instrument Sans
+(Instrument), IBM Plex Mono and IBM Plex Sans Arabic (IBM), Noto Kufi Arabic
+(Google). Files taken from the Fontsource packages.

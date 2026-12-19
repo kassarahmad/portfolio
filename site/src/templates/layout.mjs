@@ -2,7 +2,7 @@ import { html, raw } from "./html.mjs";
 import { LANGS } from "../i18n/ui.mjs";
 
 // Runs before first paint so a saved theme never flashes the wrong colours.
-const THEME_BOOT = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
+const THEME_BOOT = `document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
 export const themeBootScript = THEME_BOOT;
 
 /**
@@ -35,7 +35,7 @@ export function layout({ site, t, lang, page, body }) {
         <meta name="description" content="${page.description}" />
         <meta name="author" content="${site.name}" />
         ${page.noindex ? html`<meta name="robots" content="noindex" />` : ""}
-        <meta name="theme-color" content="#f3f5f7" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#f4eee3" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#0f1720" media="(prefers-color-scheme: dark)" />
         ${canonical && !page.noindex ? html`<link rel="canonical" href="${canonical}" />` : ""}
         ${
@@ -55,6 +55,7 @@ export function layout({ site, t, lang, page, body }) {
             : ""
         }
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="preload" href="/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="stylesheet" href="/assets/site.css?v=${site.version}" />
         <script>${raw(THEME_BOOT)}</script>
         <script src="/assets/site.js?v=${site.version}" defer></script>
@@ -64,7 +65,7 @@ export function layout({ site, t, lang, page, body }) {
         <a class="skip" href="#main">${t.skip}</a>
         <header class="site-header">
           <div class="wrap">
-            <a class="brand" href="${lang ? href(lang, "/") : "/"}">${site.name}</a>
+            <a class="brand" href="${lang ? href(lang, "/") : "/"}"><span class="mark" aria-hidden="true">ak</span><span class="brand-name">${site.name}</span></a>
             ${
               lang
                 ? html`<nav class="nav" id="site-nav" aria-label="${t.nav.main}">
@@ -106,12 +107,17 @@ export function layout({ site, t, lang, page, body }) {
         </header>
         <main id="main" tabindex="-1">${body}</main>
         <footer class="site-footer">
-          <div class="wrap">
-            <p>${site.name} · ${t.footerLocation ?? site.location}</p>
-            <p>
-              <a href="mailto:${site.email}" dir="ltr">${site.email}</a> · <a href="${site.github}" rel="noopener">GitHub</a>
-              ${lang ? html` · <a href="${href(lang, "/privacy/")}">${t.footer.privacy}</a>` : ""} · ${t.footer.built}
-            </p>
+          <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="wrap footer-grid">
+            <p class="footer-name" aria-hidden="true">Ahmad<br />Kassar</p>
+            <div>
+              <p>${site.name} · ${t.footerLocation ?? site.location}</p>
+              <p>
+                <a href="mailto:${site.email}" dir="ltr">${site.email}</a> · <a href="${site.github}" rel="noopener">GitHub</a>
+                ${lang ? html` · <a href="${href(lang, "/privacy/")}">${t.footer.privacy}</a>` : ""}
+              </p>
+              <p class="footer-note">${t.footer.built}</p>
+            </div>
           </div>
         </footer>
       </body>

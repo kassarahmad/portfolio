@@ -27,7 +27,7 @@ const en = {
     homeDesc:
       "Ahmad Kassar, software engineer in Ancona, Italy: RAG assistants, full-stack products, PostgreSQL backends and Linux and AWS deployment, with case studies and tested code.",
     projectsDesc:
-      "Case studies: an industrial RAG assistant, a restaurant ordering platform in production, AI client tools, a booking API, a Linux monitor and a deployment pipeline.",
+      "Case studies: an industrial RAG assistant, a restaurant ordering platform in production, client sites and shops, multilingual AI assistants, local multi-agent AI and course projects with public code.",
     cvDesc: "Curriculum vitae of Ahmad Kassar, software engineer.",
     privacyDesc: "How this site handles personal data.",
     thanksDesc: "Your message to Ahmad Kassar has been sent.",
@@ -52,6 +52,16 @@ const en = {
     contactIntro:
       "I'm looking for a junior role in full-stack, backend, AI or platform engineering, in Italy or remote. Write to me here or by email; I usually reply within two working days.",
     labels: { email: "Email", phone: "Phone", github: "GitHub", based: "Based in" },
+    kicker: "Portfolio · Ancona",
+    stackLabel: "Technologies in my projects",
+    stats: {
+      projects: "projects with a case study",
+      github: "with public code on GitHub",
+      live: "sites online",
+      spoken: "languages spoken",
+    },
+    aboutKicker: "In short",
+    contactBig: "Let's talk.",
   },
   evidence: {
     source: "Source code reviewed",
@@ -62,6 +72,7 @@ const en = {
     thesis: "Documented in the thesis",
     cv: "From CV",
     unknown: "Not verified",
+    author: "Described by the author",
   },
   skillLevel: { work: "Used in delivered work", project: "Shown in a portfolio project", cv: "From CV" },
   categories: {
@@ -86,15 +97,14 @@ const en = {
   projects: {
     title: "Projects",
     summary:
-      "Work delivered for companies, and projects built to cover backend, Linux and deployment in depth. Each case study says what was verified and how.",
+      "Work delivered for companies and clients, course projects with public code, and AI tools of my own. Each case study says what was verified and how.",
     show: "Show",
     all: "All",
     showAll: "Show all projects",
     count: (n) => `${n} ${n === 1 ? "project" : "projects"} shown`,
     countOne: "project shown",
     countOther: "projects shown",
-    emptyOpenSource:
-      "Nothing published as open source yet. Slotbook, Hostwatch and Shipyard are MIT-licensed and will be published on GitHub; the code is available on request.",
+    emptyOpenSource: "No open-source projects in this view.",
     empty: (label) => `No ${label} projects.`,
   },
   case: {
@@ -183,7 +193,7 @@ const it = {
     homeDesc:
       "Ahmad Kassar, software engineer ad Ancona: assistenti RAG, prodotti full-stack, backend PostgreSQL e deploy su Linux e AWS, con case study e codice testato.",
     projectsDesc:
-      "Case study: un assistente RAG industriale, una piattaforma di ordini in produzione per una pizzeria, strumenti AI, un'API di prenotazioni, un monitor Linux e una pipeline di deploy.",
+      "Case study: un assistente RAG industriale, una piattaforma di ordini in produzione per una pizzeria, siti e negozi per clienti, assistenti AI multilingue, AI multi-agente in locale e progetti universitari con codice pubblico.",
     cvDesc: "Curriculum vitae di Ahmad Kassar, software engineer.",
     privacyDesc: "Come questo sito tratta i dati personali.",
     thanksDesc: "Il tuo messaggio ad Ahmad Kassar è stato inviato.",
@@ -209,6 +219,16 @@ const it = {
     contactIntro:
       "Cerco un ruolo junior in sviluppo full-stack, backend, AI o platform engineering, in Italia o da remoto. Scrivimi qui o via email; di solito rispondo entro due giorni lavorativi.",
     labels: { email: "Email", phone: "Telefono", github: "GitHub", based: "Città" },
+    kicker: "Portfolio · Ancona",
+    stackLabel: "Tecnologie nei miei progetti",
+    stats: {
+      projects: "progetti con case study",
+      github: "con codice pubblico su GitHub",
+      live: "siti online",
+      spoken: "lingue parlate",
+    },
+    aboutKicker: "In breve",
+    contactBig: "Parliamone.",
   },
   evidence: {
     source: "Codice sorgente esaminato",
@@ -219,6 +239,7 @@ const it = {
     thesis: "Documentato nella tesi",
     cv: "Dal CV",
     unknown: "Non verificato",
+    author: "Descritto dall'autore",
   },
   skillLevel: { work: "Usata in lavori consegnati", project: "Mostrata in un progetto del portfolio", cv: "Dal CV" },
   categories: {
@@ -243,15 +264,14 @@ const it = {
   projects: {
     title: "Progetti",
     summary:
-      "Lavori consegnati ad aziende e progetti costruiti per approfondire backend, Linux e deploy. Ogni case study dice cosa è stato verificato e come.",
+      "Lavori consegnati ad aziende e clienti, progetti universitari con codice pubblico e strumenti AI miei. Ogni case study dice cosa è stato verificato e come.",
     show: "Mostra",
     all: "Tutti",
     showAll: "Mostra tutti i progetti",
     count: (n) => `${n} ${n === 1 ? "progetto mostrato" : "progetti mostrati"}`,
     countOne: "progetto mostrato",
     countOther: "progetti mostrati",
-    emptyOpenSource:
-      "Ancora nulla pubblicato come open source. Slotbook, Hostwatch e Shipyard hanno licenza MIT e saranno pubblicati su GitHub; il codice è disponibile su richiesta.",
+    emptyOpenSource: "Nessun progetto open source in questa vista.",
     empty: (label) => `Nessun progetto ${label}.`,
   },
   case: {
@@ -340,7 +360,7 @@ const fr = {
     homeDesc:
       "Ahmad Kassar, ingénieur logiciel à Ancône (Italie) : assistants RAG, produits full-stack, backends PostgreSQL et déploiement sur Linux et AWS, avec études de cas et code testé.",
     projectsDesc:
-      "Études de cas : un assistant RAG industriel, une plateforme de commande en production pour une pizzeria, des outils d'IA, une API de réservation, un moniteur Linux et une chaîne de déploiement.",
+      "Études de cas : un assistant RAG industriel, une plateforme de commande en production pour une pizzeria, des sites et boutiques pour des clients, des assistants IA multilingues, une IA multi-agents locale et des projets universitaires au code public.",
     cvDesc: "Curriculum vitae d'Ahmad Kassar, ingénieur logiciel.",
     privacyDesc: "Comment ce site traite les données personnelles.",
     thanksDesc: "Votre message à Ahmad Kassar a bien été envoyé.",
@@ -366,6 +386,16 @@ const fr = {
     contactIntro:
       "Je cherche un poste junior en développement full-stack, backend, IA ou platform engineering, en Italie ou à distance. Écrivez-moi ici ou par e-mail ; je réponds en général sous deux jours ouvrés.",
     labels: { email: "E-mail", phone: "Téléphone", github: "GitHub", based: "Basé à" },
+    kicker: "Portfolio · Ancône",
+    stackLabel: "Technologies de mes projets",
+    stats: {
+      projects: "projets avec étude de cas",
+      github: "au code public sur GitHub",
+      live: "sites en ligne",
+      spoken: "langues parlées",
+    },
+    aboutKicker: "En bref",
+    contactBig: "Parlons-en.",
   },
   evidence: {
     source: "Code source examiné",
@@ -376,6 +406,7 @@ const fr = {
     thesis: "Documenté dans le mémoire",
     cv: "D'après le CV",
     unknown: "Non vérifié",
+    author: "Décrit par l'auteur",
   },
   skillLevel: {
     work: "Utilisée dans un travail livré",
@@ -404,15 +435,14 @@ const fr = {
   projects: {
     title: "Projets",
     summary:
-      "Des travaux livrés à des entreprises, et des projets conçus pour approfondir le backend, Linux et le déploiement. Chaque étude de cas précise ce qui a été vérifié et comment.",
+      "Des travaux livrés à des entreprises et à des clients, des projets universitaires au code public et mes propres outils d'IA. Chaque étude de cas précise ce qui a été vérifié et comment.",
     show: "Afficher",
     all: "Tous",
     showAll: "Voir tous les projets",
     count: (n) => `${n} ${n === 1 ? "projet affiché" : "projets affichés"}`,
     countOne: "projet affiché",
     countOther: "projets affichés",
-    emptyOpenSource:
-      "Rien n'est encore publié en open source. Slotbook, Hostwatch et Shipyard sont sous licence MIT et seront publiés sur GitHub ; le code est disponible sur demande.",
+    emptyOpenSource: "Aucun projet open source dans cette vue.",
     empty: (label) => `Aucun projet ${label}.`,
   },
   case: {
@@ -501,7 +531,7 @@ const ar = {
     homeDesc:
       "Ahmad Kassar، مهندس برمجيات في أنكونا، إيطاليا: مساعدات RAG، منتجات full-stack، أنظمة خلفية بـ PostgreSQL ونشر على Linux وAWS، مع دراسات حالة وشيفرة مُختبَرة.",
     projectsDesc:
-      "دراسات حالة: مساعد RAG صناعي، منصة طلبات تعمل فعليًا لمطعم بيتزا، أدوات ذكاء اصطناعي، واجهة برمجية للحجوزات، أداة مراقبة لخوادم Linux، وسلسلة نشر.",
+      "دراسات حالة: مساعد RAG صناعي، منصة طلبات تعمل فعليًا لمطعم بيتزا، مواقع ومتاجر لعملاء، مساعدون بالذكاء الاصطناعي متعددو اللغات، ذكاء اصطناعي محلي متعدد الوكلاء، ومشاريع جامعية بشيفرة مفتوحة.",
     cvDesc: "السيرة الذاتية لـ Ahmad Kassar، مهندس برمجيات.",
     privacyDesc: "كيف يتعامل هذا الموقع مع البيانات الشخصية.",
     thanksDesc: "تم إرسال رسالتك إلى Ahmad Kassar بنجاح.",
@@ -526,6 +556,16 @@ const ar = {
     contactIntro:
       "أبحث عن وظيفة مبتدئ في تطوير full-stack أو الأنظمة الخلفية أو الذكاء الاصطناعي أو هندسة المنصات، في إيطاليا أو عن بُعد. راسلني هنا أو عبر البريد الإلكتروني؛ عادةً أردّ خلال يومَي عمل.",
     labels: { email: "البريد", phone: "الهاتف", github: "GitHub", based: "المدينة" },
+    kicker: "معرض الأعمال · أنكونا",
+    stackLabel: "التقنيات في مشاريعي",
+    stats: {
+      projects: "مشروعًا مع دراسة حالة",
+      github: "بشيفرة مفتوحة على GitHub",
+      live: "مواقع منشورة",
+      spoken: "لغات أتحدّثها",
+    },
+    aboutKicker: "باختصار",
+    contactBig: "لنتحدّث.",
   },
   evidence: {
     source: "تمت مراجعة الشيفرة المصدرية",
@@ -536,6 +576,7 @@ const ar = {
     thesis: "موثّق في أطروحة التخرج",
     cv: "من السيرة الذاتية",
     unknown: "غير مُتحقَّق منه",
+    author: "بحسب وصف المؤلف",
   },
   skillLevel: { work: "مستخدمة في عمل مُسلَّم", project: "معروضة في مشروع من الملف", cv: "من السيرة الذاتية" },
   categories: {
@@ -560,15 +601,14 @@ const ar = {
   projects: {
     title: "المشاريع",
     summary:
-      "أعمال سُلّمت لشركات، ومشاريع بُنيت للتعمّق في الأنظمة الخلفية وLinux والنشر. تذكر كل دراسة حالة ما الذي تم التحقق منه وكيف.",
+      "أعمال سُلّمت لشركات وعملاء، ومشاريع جامعية بشيفرة مفتوحة، وأدوات ذكاء اصطناعي خاصة بي. تذكر كل دراسة حالة ما الذي تم التحقق منه وكيف.",
     show: "عرض",
     all: "الكل",
     showAll: "عرض كل المشاريع",
     count: (n) => `عدد المشاريع المعروضة: ${n}`,
     countOne: "",
     countOther: "",
-    emptyOpenSource:
-      "لم يُنشر أي مشروع مفتوح المصدر بعد. Slotbook وHostwatch وShipyard مرخّصة بترخيص MIT وستُنشر على GitHub؛ الشيفرة متاحة عند الطلب.",
+    emptyOpenSource: "لا توجد مشاريع مفتوحة المصدر في هذا العرض.",
     empty: (label) => `لا توجد مشاريع في مجال ${label}.`,
   },
   case: {

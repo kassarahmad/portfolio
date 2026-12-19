@@ -21,7 +21,7 @@ export const profile = {
   ],
   languages: [
     ["Arabic", "native"],
-    ["Italian", "C1, professional"],
+    ["Italian", "C2, proficient"],
     ["English", "B2, professional"],
     ["French", "B1, working knowledge"],
   ],
@@ -52,6 +52,7 @@ export const skillGroups = [
       ["Document ingestion (PDF, Excel)", "work", "Hyperlean extraction and normalisation pipeline"],
       ["Cost and abuse controls", "work", "Redis quotas at Hyperlean; Postgres limits at Buon Gusto"],
       ["Agent-based modelling (Mesa)", "project", "Lab fire and tumour–immune models"],
+      ["Local LLMs and multi-agent tool calling", "project", "AI Locale: llama.cpp, nine agents, approvals"],
     ],
   },
   {
@@ -76,6 +77,29 @@ export const skillGroups = [
       ["Netlify", "work", "Buon Gusto (custom domain), Prontix, Stepvia, this site"],
     ],
   },
+  {
+    title: "Hardware, networks and on-site IT",
+    items: [
+      [
+        "Thermal printers and automatic order printing",
+        "work",
+        "Buon Gusto: network printer installed in the pizzeria",
+      ],
+      [
+        "Routers and OpenWrt (GL.iNet), LAN and Wi-Fi",
+        "work",
+        "Buon Gusto printing router; home lab built from TIM, Technicolor and WindTre routers",
+      ],
+      ["Virtual servers: AWS EC2 and VPS", "work", "Hyperlean backend on EC2; VPS planned for AI Video Factory"],
+      ["VPN (WireGuard)", "project", "Designed for the remote printer link; remote access to AI Locale"],
+      [
+        "Physical servers and maintenance",
+        "project",
+        "Home lab in progress: router storage, backups and a dedicated server",
+      ],
+      ["Cash registers (Labware)", "work", "Technician for the pizzeria's cash register"],
+    ],
+  },
 ];
 
 export const experience = [
@@ -88,6 +112,7 @@ export const experience = [
       "Designed and built the ordering platform and back-office for Pizzeria Buon Gusto: Supabase Postgres with 14 tables, row-level security on every table, server-side pricing, an order state machine enforced in the database, stock, delivery slots and zones.",
       "Added an OpenAI assistant that answers only from live menu, stock and order data, with model fallback and abuse limits; Web Push and email notifications on every order change; live chat handing customers over to staff.",
       "Built the Prontix site and client area (Google and email sign-in, document upload, credit-metered questions over customers' documents) and the Stepvia site in English, French and Arabic.",
+      "Installed the automatic order printing in the pizzeria: a thermal printer on the local network and a GL.iNet router on the shop's Fastweb modem that prints accepted orders with no computer left on; tested at home first, in daily use since December 2026.",
     ],
   },
   {

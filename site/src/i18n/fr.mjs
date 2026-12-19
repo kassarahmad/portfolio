@@ -18,7 +18,7 @@ export default {
     ],
     languages: [
       ["Arabe", "langue maternelle"],
-      ["Italien", "C1, professionnel"],
+      ["Italien", "C2, maîtrise"],
       ["Anglais", "B2, professionnel"],
       ["Français", "B1, niveau de travail"],
     ],
@@ -45,6 +45,7 @@ export default {
         ["Ingestion de documents (PDF, Excel)", L, "Chaîne d'extraction et de normalisation d'Hyperlean"],
         ["Maîtrise des coûts et des abus", L, "Quotas Redis chez Hyperlean ; limites Postgres chez Buon Gusto"],
         ["Modélisation multi-agents (Mesa)", L, "Modèles d'incendie en laboratoire et tumeur–système immunitaire"],
+        ["LLM locaux et appels d'outils multi-agents", L, "AI Locale : llama.cpp, neuf agents, approbations"],
       ],
     },
     {
@@ -69,6 +70,29 @@ export default {
         ["Netlify", L, "Buon Gusto (domaine propre), Prontix, Stepvia, ce site"],
       ],
     },
+    {
+      title: "Matériel, réseaux et informatique sur site",
+      items: [
+        [
+          "Imprimantes thermiques et impression automatique des commandes",
+          null,
+          "Buon Gusto : imprimante réseau installée dans la pizzeria",
+        ],
+        [
+          "Routeurs et OpenWrt (GL.iNet), LAN et Wi-Fi",
+          null,
+          "Routeur d'impression de Buon Gusto ; home lab avec des routeurs TIM, Technicolor et WindTre",
+        ],
+        ["Serveurs virtuels : AWS EC2 et VPS", null, "Backend d'Hyperlean sur EC2 ; VPS prévu pour AI Video Factory"],
+        ["VPN (WireGuard)", null, "Conçu pour la liaison à distance de l'imprimante ; accès distant à AI Locale"],
+        [
+          "Serveurs physiques et maintenance",
+          null,
+          "Home lab en construction : stockage sur le routeur, sauvegardes et un serveur dédié",
+        ],
+        ["Caisses enregistreuses (Labware)", null, "Technicien de la caisse de la pizzeria"],
+      ],
+    },
   ],
   experience: [
     {
@@ -79,6 +103,7 @@ export default {
         "Conception et réalisation de la plateforme de commande et du back-office de la Pizzeria Buon Gusto : Supabase Postgres avec 14 tables, row-level security sur chaque table, prix calculés côté serveur, machine à états des commandes imposée par la base, stock, créneaux et zones de livraison.",
         "Ajout d'un assistant OpenAI qui ne répond qu'à partir du menu, du stock et des commandes en temps réel, avec modèle de secours et limites contre les abus ; notifications push et e-mail à chaque changement d'état ; chat en direct qui passe le client à l'équipe.",
         "Réalisation du site et de l'espace client de Prontix (connexion Google et e-mail, envoi de documents, questions payées en crédits sur les documents du client) et du site de Stepvia en anglais, français et arabe.",
+        "Installation de l'impression automatique des commandes dans la pizzeria : une imprimante thermique sur le réseau local et un routeur GL.iNet branché au modem Fastweb du local qui imprime les commandes acceptées sans ordinateur allumé ; testée d'abord à domicile, utilisée chaque jour depuis décembre 2026.",
       ],
     },
     {
@@ -937,6 +962,258 @@ export default {
           "Workflow ajouté ; résultat non vérifié depuis l'environnement de développement",
         ],
         ["Modifications de l'interface", L, "Vérifiées au niveau des types contre des stubs JavaFX, non exécutées"],
+      ],
+    },
+    "ai-locale": {
+      title: "AI Locale",
+      summary:
+        "Un assistant IA multi-agents et privé sur le GPU d'un portable : neuf agents planifient, travaillent en parallèle et se relisent, avec de vrais outils qui demandent l'autorisation avant toute action risquée.",
+      status: "Projet du portfolio",
+      role: "Idée, exigences, architecture et règles de sécurité ; implémentation écrite avec un assistant IA de programmation et relue par moi",
+      problem:
+        "Les assistants dans le cloud sont puissants mais envoient chaque document, fichier et question sur les serveurs de quelqu'un d'autre, et une simple fenêtre de chat cache comment une réponse est produite. Je voulais l'inverse : un assistant qui tourne sur mon portable Windows (RTX 5070 Laptop, 8 Go de VRAM), peut agir sur des fichiers, du code et le web, n'agit jamais sans permission et rend son raisonnement visible comme une équipe de spécialistes dont chaque étape peut être inspectée.",
+      users: [
+        "Un développeur qui veut de l'aide sur du code, des documents et des recherches sans envoyer de données privées à une API cloud.",
+        "Quiconque évalue les systèmes multi-agents et veut voir ce que fait chaque agent et pourquoi.",
+      ],
+      features: [
+        "Neuf agents : coordinateur, chercheur, programmeur, analyste, rédacteur, opérateur, navigateur web, spécialiste de la vision et critique. Ils partagent un seul modèle local, chacun avec ses propres instructions et outils.",
+        "Plan en JSON avec dépendances ; les tâches indépendantes s'exécutent en parallèle sur les slots parallèles de llama.cpp ; un tableau partagé et un outil pour demander l'aide d'un collègue.",
+        "Un critique relit chaque résultat avec les preuves des outils et renvoie le travail avec des indications concrètes.",
+        "De vrais outils : fichiers de projet dans des dossiers autorisés, code Python et commandes shell, lecture de Word, Excel, PowerPoint et PDF, recherche web, lecture de pages et un navigateur Chromium automatisé.",
+        "Vision et OCR : analyse d'images avec un modèle multimodal, PDF numérisés lus avec Tesseract ou avec le modèle de vision.",
+        "RAG local sur les documents importés avec citation du fichier et de la page, mémoire persistante modifiable par l'utilisateur, tableau de bord matériel en direct, sauvegardes et journal de chaque appel d'outil.",
+        "Un bureau 3D en three.js où les agents vont en réunion, se passent tâches et documents et réagissent aux approbations, animé uniquement par de vrais événements du moteur.",
+      ],
+      screenshots: [
+        {
+          alt: "Bureau 3D avec neuf agents robots ronds à leurs bureaux autour d'une table de réunion, un tableau blanc avec des notes et une barre de mission indiquant trois tâches sur quatre terminées.",
+          caption:
+            "Le bureau 3D pendant une exécution avec le modèle scénarisé des tests : les événements sont réels, les réponses du modèle sont scénarisées.",
+        },
+        {
+          alt: "Page Outils listant chaque outil des agents, son niveau de risque, s'il demande une approbation et quels agents peuvent l'utiliser, sous des cartes d'état pour le web, le navigateur, la vision et l'OCR.",
+          caption:
+            "Chaque outil affiche son niveau de risque, sa règle d'approbation et les agents autorisés à l'utiliser.",
+        },
+      ],
+      diagram: {
+        title: "Architecture d'AI Locale",
+        caption:
+          "Chaque agent est le même modèle local avec un rôle différent. Les outils s'exécutent dans le backend, jamais dans le modèle, et les outils risqués attendent l'utilisateur.",
+      },
+      decisions: [
+        {
+          title: "Un modèle, plusieurs rôles",
+          body: "Huit gigaoctets de VRAM contiennent un modèle multimodal de 8B, pas neuf. Les agents sont donc des rôles : un prompt système et une liste d'outils autorisés au-dessus du même modèle. Les slots parallèles de llama.cpp permettent à deux agents de générer en même temps ; le contexte est partagé entre les slots, donc chaque agent reçoit des résumés du travail des autres plutôt que les conversations complètes.",
+        },
+        {
+          title: "Le modèle demande, le backend décide",
+          body: "Le modèle peut seulement demander un appel d'outil. Le backend vérifie que l'agent peut utiliser cet outil, résout les chemins dans les dossiers autorisés, bloque les commandes destructrices et met en pause le code, les commandes shell, les écrasements et les envois de formulaires jusqu'à ce que l'utilisateur approuve le texte exact affiché. Rien de ce que le modèle écrit ne peut lui accorder une nouvelle permission.",
+        },
+        {
+          title: "Le contenu web est une donnée, pas une instruction",
+          body: "Les pages et les résultats de recherche sont marqués comme contenu non fiable avant qu'un agent les voie, et les outils web et le navigateur refusent les adresses locales et privées, y compris après une redirection, pour qu'une page ne puisse pas faire atteindre à un agent le serveur du modèle ou l'API de l'assistant lui-même.",
+        },
+        {
+          title: "Des animations seulement pour ce qui se passe",
+          body: "Le bureau 3D n'a pas de chorégraphie propre : les agents marchent, tapent ou célèbrent seulement quand le moteur émet l'événement correspondant (plan, tâche, outil, consultation, relecture, approbation). Mettre l'animation en pause ne met jamais le vrai travail en pause.",
+        },
+      ],
+      code: {
+        caption: "Le contrôle des approbations dans l'orchestrateur",
+      },
+      testing:
+        "58 tests automatisés s'exécutent sans GPU en remplaçant le modèle par un modèle scénarisé et déterministe : planification avec dépendances, exécution en parallèle, relectures du critique, consultations, approbations accordées et refusées, annulation et modèle injoignable ; l'API HTTP et ses règles de sécurité ; les outils de fichiers avec sauvegardes et chemins interdits ; l'analyse du web et la protection SSRF ; une vraie session Chromium sur un site local (liens, un envoi de formulaire qui demande une approbation, un champ mot de passe que l'agent doit refuser) ; et un vrai OCR d'une image et d'un PDF numérisé avec Tesseract. L'interface et le bureau 3D ont été vérifiés dans un navigateur headless, y compris une exécution complète enregistrée.",
+      deployment:
+        "Tourne sous Windows 11 sur l'ordinateur de l'utilisateur : un script PowerShell vérifie le matériel, crée l'environnement Python et, après confirmation, télécharge llama.cpp avec CUDA, Qwen3-VL-8B avec son projecteur visuel, un modèle d'embeddings et Chromium. Le serveur écoute sur 127.0.0.1 ; l'accès à distance passe par un VPN avec un jeton, et le panneau d'administration reste local.",
+      limitations: [
+        "Un modèle local de 8B fait plus d'erreurs que les grands modèles cloud sur les tâches longues en plusieurs étapes ; les grands projets doivent être découpés en demandes plus petites.",
+        "Le code et les commandes shell s'exécutent avec les droits de l'utilisateur après approbation ; il n'y a pas encore de sandbox en conteneur.",
+        "Pas encore exécuté de bout en bout avec le vrai modèle sur l'ordinateur cible ; vitesse et qualité des réponses non mesurées.",
+        "Pas d'e-mail, d'agenda ni d'automatisation d'applications de bureau.",
+      ],
+      roadmap: [
+        "Exécution et mesures sur le portable avec RTX 5070.",
+        "Un exécuteur isolé pour le code généré.",
+        "Un agent base de données avec SQL en lecture seule par défaut.",
+        "Entrée et sortie vocales avec whisper.cpp.",
+      ],
+      contribution:
+        "Conçu et dirigé par Ahmad : exigences, conception multi-agents, règles de sécurité et critères d'acceptation, affinés en plusieurs itérations. Le code a été écrit avec un assistant IA de programmation ; il est couvert par les tests décrits plus haut et disponible sur demande.",
+      ledger: [
+        [
+          "Planification, tâches en parallèle, relectures du critique, consultations",
+          null,
+          "Tests de l'orchestrateur avec un modèle scénarisé",
+        ],
+        ["Approbations, dossiers autorisés, commandes bloquées, SSRF", null, "Tests des outils et de l'API"],
+        [
+          "Navigateur automatisé : ouverture, clic, envoi de formulaire avec approbation",
+          null,
+          "Test Playwright sur un site local",
+        ],
+        ["OCR de PDF numérisés et d'images", null, "Test avec Tesseract"],
+        [
+          "Bureau 3D piloté par les événements du moteur",
+          null,
+          "Rendu en WebGL logiciel ; images par seconde sur le GPU non mesurées",
+        ],
+        ["Réponses du vrai modèle sur l'ordinateur cible", null, "Pas encore exécuté"],
+        ["Scripts d'installation et de démarrage pour Windows", null, "Écrits, non exécutés"],
+      ],
+    },
+    "al-kassar-home": {
+      title: "Al Kassar Home",
+      summary:
+        "Une boutique en ligne pensée d'abord en arabe pour un commerce familial d'articles pour la maison ouvert depuis 1992 sur la route côtière du Akkar, au Liban : produits avec prix, commandes, codes de réduction, espace d'administration et chat IA.",
+      status: "Site en ligne",
+      role: "Projet client : besoins, structure, contenus et mise en place de l'administration ; code écrit avec un assistant IA de programmation sous ma direction",
+      problem:
+        "Le magasin vend des articles pour la maison, des services de table, des cafetières arabes et des trousseaux de mariage, fournit des hôtels et livre dans tout le Liban et en Syrie, mais les clients ne pouvaient voir les produits qu'en se déplaçant ou en appelant. Le propriétaire voulait un catalogue avec de vrais prix qu'il gère lui-même, et un moyen de recevoir des commandes de tout le pays.",
+      users: [
+        "Des familles et des hôtels au Liban et en Syrie qui parcourent le catalogue et commandent avec livraison.",
+        "Le propriétaire du magasin et un second administrateur, qui gèrent produits, prix, codes de réduction et commandes.",
+      ],
+      features: [
+        "Catalogue de produits avec de vrais prix, géré par le magasin.",
+        "Commandes avec informations de livraison et codes de réduction définis par les administrateurs.",
+        "Un espace d'administration réservé à deux comptes.",
+        "Un chat IA pour les questions des clients.",
+        "Interface pensée d'abord en arabe, avec la marque Al Kassar Home du magasin en bordeaux et or.",
+      ],
+      limitations: [
+        "Pas encore de paiement en ligne ; le propriétaire a demandé Wish Money.",
+        "Le domaine kassar.store est acheté, mais la boutique tourne encore sur son adresse Netlify.",
+      ],
+      roadmap: ["Paiement en ligne avec Wish Money.", "Passage de la boutique sur le domaine kassar.store."],
+      contribution:
+        "Projet pour une entreprise familiale. Ahmad a recueilli les besoins, défini la structure et les règles d'administration, préparé les contenus et configuré l'hébergement ; le code a été écrit avec un assistant IA de programmation sous sa direction.",
+      ledger: [
+        ["Nom du magasin, produits, services et zone de livraison", null, "Site en ligne, décembre 2026"],
+        [
+          "Catalogue, commandes, codes de réduction, administration et chat IA",
+          null,
+          "Décrit par l'auteur ; code non relu ici",
+        ],
+        ["Interface pensée d'abord en arabe", null, "Métadonnées du site en ligne, décembre 2026"],
+      ],
+    },
+    "ai-video-factory": {
+      title: "AI Video Factory",
+      summary:
+        "Une chaîne de production qui transforme un brief, des images réelles et du contenu généré en vidéos courtes finies pour YouTube Shorts, TikTok et Instagram Reels : orchestration des modèles, génération, synchronisation labiale, sous-titres, compositing et export.",
+      status: "Terminé",
+      org: "AHMADECODE Studio",
+      role: "Idée, conception de la chaîne et direction créative ; code écrit avec des assistants IA de programmation sous ma direction",
+      problem:
+        "Les vidéos verticales courtes demandent beaucoup d'étapes lentes à faire à la main : générer les scènes, synchroniser une voix avec un visage, écrire les sous-titres, mêler images réelles et générées et exporter pour chaque plateforme. Les services de génération payants coûtent à chaque clip. Le but était une seule chaîne sur GPU, avec des modèles ouverts, où une personne ne donne que l'objectif, le matériel, ses retours et l'approbation finale.",
+      users: [
+        "Les chaînes AHMADECODE, y compris des vidéos en arabe libanais.",
+        "Des entreprises qui veulent de courtes vidéos promotionnelles (prévu).",
+      ],
+      features: [
+        "Orchestration de modèles ouverts d'image et de vidéo dans ComfyUI.",
+        "Synchronisation labiale d'une voix enregistrée ou générée sur un visage.",
+        "Sous-titres, compositing d'images réelles et générées et export au format vertical avec FFmpeg.",
+        "La génération lourde tourne sur une machine avec GPU ; un portable Windows avec WSL2 lance et pilote les tâches.",
+        "Une étape d'approbation humaine avant toute livraison.",
+      ],
+      limitations: [
+        "Le temps de GPU est la principale limite au nombre de vidéos produites.",
+        "La qualité dépend des modèles ouverts disponibles ; les plans difficiles demandent encore une reprise humaine.",
+      ],
+      roadmap: ["Une page web où les clients commandent une vidéo et suivent son avancement."],
+      contribution:
+        "Ahmad a conçu la chaîne, choisi les modèles et les outils, dirige chaque vidéo et approuve le montage final ; le code d'automatisation a été écrit avec des assistants IA de programmation sous sa direction.",
+      ledger: [
+        ["Étapes et outils de la chaîne", null, "Décrit par l'auteur ; code non relu ici"],
+        ["Vidéos produites pour les chaînes AHMADECODE", null, "Décrit par l'auteur"],
+      ],
+    },
+    "ai-security-audit": {
+      title: "AI Security",
+      summary:
+        "Un prototype qui contrôle la configuration HTTP et les cookies d'un site à partir de preuves collectées avec l'accord du propriétaire, et rédige un rapport avec des corrections concrètes.",
+      status: "En développement",
+      role: "Seul auteur : périmètre, contrôles et format du rapport",
+      problem:
+        "Les sites des petites entreprises sont souvent mis en ligne avec des en-têtes de sécurité et des réglages de cookies faibles que personne ne revérifie après le lancement. Un test d'intrusion complet leur coûte trop cher, mais une revue attentive de la configuration trouve tôt beaucoup de problèmes, à condition de ne porter que sur des systèmes autorisés par le propriétaire.",
+      users: ["Les propriétaires de sites de petites entreprises et les développeurs qui les maintiennent."],
+      features: [
+        "Contrôle des en-têtes de sécurité HTTP et des attributs des cookies sur des preuves autorisées.",
+        "Un rapport qui explique chaque problème et comment le corriger.",
+      ],
+      limitations: [
+        "Un prototype : il ne contrôle que la configuration, pas la logique de l'application.",
+        "Il ne travaille que sur des preuves autorisées par le propriétaire, par choix.",
+      ],
+      roadmap: [
+        "Tri des problèmes assisté par l'IA.",
+        "Analyse du code source.",
+        "Contrôles alignés sur les recommandations de l'OWASP.",
+      ],
+      contribution: "Ahmad définit les contrôles, la règle d'autorisation et le format du rapport.",
+      ledger: [
+        ["Contrôles HTTP et cookies avec rapport et corrections", null, "Décrit par l'auteur ; code non relu ici"],
+        ["Tri par IA, analyse du code, contrôles OWASP", null, "Prévu, pas encore réalisé"],
+      ],
+    },
+    "buongusto-order-printing": {
+      title: "Impression automatique des commandes chez Buon Gusto",
+      summary:
+        "Le volet matériel et réseau du système de commande de la pizzeria : quand l'équipe accepte une commande en ligne, le ticket s'imprime tout seul sur une imprimante thermique en cuisine, sans ordinateur allumé et sans toucher au modem du local.",
+      status: "En production",
+      role: "Choix du matériel, conception du réseau, configuration du routeur et de l'imprimante, test à domicile et installation sur place ; code du routeur et du back-office écrit avec un assistant IA de programmation sous ma direction",
+      problem:
+        "Les commandes en ligne arrivaient dans le back-office, mais dans une petite cuisine en plein service personne n'a le temps de les recopier, et un ticket oublié, ce sont des pizzas en retard. Le propriétaire a fixé des limites claires : pas de Raspberry Pi, pas de mini PC ni d'ordinateur allumé dans le local, pas de serveur cloud facturé chaque mois, aucune modification du modem Fastweb. Le seul matériel nouveau autorisé était l'imprimante et un petit routeur, et après l'installation tout devait tourner sans intervention.",
+      users: [
+        "Les pizzaïolos et l'équipe, qui reçoivent un ticket imprimé pour chaque commande acceptée.",
+        "Le propriétaire, qui n'accepte les commandes que depuis le back-office sur la tablette du local.",
+      ],
+      features: [
+        "Un routeur de voyage GL.iNet, branché au modem Fastweb de la pizzeria, récupère les commandes acceptées dans la base de données et les envoie à l'imprimante thermique sur le réseau local.",
+        "Le routeur vérifie souvent uniquement pendant les heures d'ouverture, pour ne jamais épuiser l'offre gratuite de la base de données.",
+        "Réimpression depuis le back-office quand un ticket se perd ou que le papier manque.",
+        "Des règles pensées pour une petite équipe : alerte forte et longue pour les nouvelles commandes, acceptation automatique après 5 minutes, commande marquée prête 5 minutes après l'heure du client.",
+        "Quand la cuisine est pleine, l'équipe peut proposer un autre horaire ; le client accepte ou refuse, et sans réponse la commande est annulée au bout de 20 minutes. Chaque changement est envoyé au client par e-mail.",
+      ],
+      decisions: [
+        {
+          title: "C'est le local qui demande ; rien n'entre de l'extérieur",
+          body: "Le routeur va chercher lui-même les impressions au lieu d'attendre des connexions venues de l'extérieur. Aucun port n'est ouvert sur le réseau de la pizzeria et le modem Fastweb reste exactement tel que l'opérateur l'a configuré.",
+        },
+        {
+          title: "Pas d'ordinateur en plus ni de serveur cloud",
+          body: "La première conception envoyait les impressions d'une file dans le cloud vers le local à travers un VPN WireGuard. Elle fonctionnait sur le papier mais ajoutait un serveur à payer et à maintenir ; elle a été remplacée par le routeur qui lit directement la base de données existante : le seul matériel nouveau est l'imprimante et un routeur de poche.",
+        },
+        {
+          title: "Rester dans l'offre gratuite",
+          body: "La base de données est sur l'offre gratuite de Supabase, qui a des limites. Au lieu d'interroger toute la journée, le routeur interroge souvent seulement aux heures d'ouverture, et le quota est consommé quand les commandes arrivent vraiment.",
+        },
+      ],
+      testing:
+        "Configuré et testé d'abord à domicile, avec le même routeur, la même imprimante et des rouleaux de 80 mm, puis installé dans la pizzeria le 18 décembre 2026 et vérifié avec des commandes de test, supprimées ensuite sans toucher aux comptes clients. L'impression est utilisée chaque jour depuis.",
+      deployment:
+        "Routeur relié par câble au modem de la pizzeria, imprimante sur le réseau local près de la cuisine, back-office toujours ouvert sur une tablette avec support. Aucun ordinateur, serveur ou abonnement ajouté.",
+      limitations: [
+        "L'impression dépend de la connexion internet et du courant du local ; en cas de coupure, les tickets s'impriment au retour ou sont réimprimés depuis le back-office.",
+        "Le papier et l'entretien de l'imprimante restent manuels.",
+      ],
+      roadmap: [
+        "Enregistrement des commandes en ligne acceptées dans la caisse enregistreuse Labware du local.",
+        "Paiement en ligne via le prestataire déjà utilisé par le local, à l'étude.",
+      ],
+      contribution:
+        "Ahmad a choisi le matériel, conçu le flux avec le propriétaire, configuré le routeur et l'imprimante, tout testé à domicile et réalisé l'installation dans la pizzeria ; le code a été écrit avec un assistant IA de programmation sous sa direction.",
+      ledger: [
+        ["Impression installée et utilisée dans la pizzeria", null, "Installée par l'auteur le 18 décembre 2026"],
+        ["Modèles du routeur, de l'imprimante et du modem", null, "Matériel choisi et configuré par l'auteur"],
+        [
+          "Règles des commandes : alertes, acceptation et « prête » automatiques, propositions d'horaire",
+          null,
+          "Décrit par l'auteur ; code non relu ici",
+        ],
       ],
     },
   },

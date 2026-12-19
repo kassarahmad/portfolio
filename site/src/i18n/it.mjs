@@ -18,7 +18,7 @@ export default {
     ],
     languages: [
       ["Arabo", "madrelingua"],
-      ["Italiano", "C1, professionale"],
+      ["Italiano", "C2, padronanza"],
       ["Inglese", "B2, professionale"],
       ["Francese", "B1, livello di lavoro"],
     ],
@@ -45,6 +45,7 @@ export default {
         ["Ingestion di documenti (PDF, Excel)", L, "Pipeline di estrazione e normalizzazione di Hyperlean"],
         ["Controllo di costi e abusi", L, "Quote su Redis in Hyperlean; limiti su Postgres in Buon Gusto"],
         ["Modellazione ad agenti (Mesa)", L, "Modelli dell'incendio in laboratorio e tumore–sistema immunitario"],
+        ["LLM locali e tool calling multi-agente", L, "AI Locale: llama.cpp, nove agenti, approvazioni"],
       ],
     },
     {
@@ -69,6 +70,29 @@ export default {
         ["Netlify", L, "Buon Gusto (dominio proprio), Prontix, Stepvia, questo sito"],
       ],
     },
+    {
+      title: "Hardware, reti e IT sul posto",
+      items: [
+        [
+          "Stampanti termiche e stampa automatica delle comande",
+          null,
+          "Buon Gusto: stampante di rete installata in pizzeria",
+        ],
+        [
+          "Router e OpenWrt (GL.iNet), LAN e Wi-Fi",
+          null,
+          "Router della stampa di Buon Gusto; home lab con router TIM, Technicolor e WindTre",
+        ],
+        ["Server virtuali: AWS EC2 e VPS", null, "Backend di Hyperlean su EC2; VPS in programma per AI Video Factory"],
+        ["VPN (WireGuard)", null, "Progettata per il collegamento remoto della stampante; accesso remoto ad AI Locale"],
+        [
+          "Server fisici e manutenzione",
+          null,
+          "Home lab in costruzione: archiviazione sul router, backup e un server dedicato",
+        ],
+        ["Registratori di cassa (Labware)", null, "Tecnico della cassa della pizzeria"],
+      ],
+    },
   ],
   experience: [
     {
@@ -79,6 +103,7 @@ export default {
         "Ho progettato e realizzato la piattaforma di ordini e il gestionale della Pizzeria Buon Gusto: Supabase Postgres con 14 tabelle, row-level security su ogni tabella, prezzi calcolati sul server, una macchina a stati degli ordini imposta dal database, magazzino, fasce orarie e zone di consegna.",
         "Ho aggiunto un assistente OpenAI che risponde solo da menu, magazzino e ordini in tempo reale, con modello di riserva e limiti contro gli abusi; notifiche push ed email a ogni cambio di stato; chat live che passa il cliente allo staff.",
         "Ho realizzato il sito e l'area clienti di Prontix (accesso con Google ed email, caricamento documenti, domande a credito sui documenti del cliente) e il sito di Stepvia in inglese, francese e arabo.",
+        "Ho installato la stampa automatica delle comande in pizzeria: una stampante termica sulla rete locale e un router GL.iNet sul modem Fastweb del locale che stampa gli ordini accettati senza computer accesi; provata prima a casa, in uso ogni giorno da dicembre 2026.",
       ],
     },
     {
@@ -916,6 +941,258 @@ export default {
           "Workflow aggiunto; risultato non verificato dall'ambiente di sviluppo",
         ],
         ["Modifiche all'interfaccia", L, "Verificate nei tipi contro stub JavaFX, non eseguite"],
+      ],
+    },
+    "ai-locale": {
+      title: "AI Locale",
+      summary:
+        "Un assistente AI multi-agente e privato sulla GPU di un portatile: nove agenti pianificano, lavorano in parallelo e si revisionano, con strumenti reali che chiedono il permesso prima di ogni azione rischiosa.",
+      status: "Progetto del portfolio",
+      role: "Idea, requisiti, architettura e regole di sicurezza; implementazione scritta con un assistente AI per il codice e rivista da me",
+      problem:
+        "Gli assistenti nel cloud sono potenti ma mandano ogni documento, file e domanda sui server di qualcun altro, e una singola finestra di chat nasconde come nasce una risposta. Volevo il contrario: un assistente che gira sul mio portatile Windows (RTX 5070 Laptop, 8 GB di VRAM), può agire su file, codice e web, non agisce mai senza permesso e rende visibile il ragionamento come un team di specialisti di cui si può ispezionare ogni passo.",
+      users: [
+        "Uno sviluppatore che vuole aiuto su codice, documenti e ricerche senza mandare dati privati a un'API nel cloud.",
+        "Chi valuta i sistemi multi-agente e vuole vedere cosa fa ogni agente e perché.",
+      ],
+      features: [
+        "Nove agenti: coordinatore, ricercatore, programmatore, analista, scrittore, operatore, navigatore web, specialista di visione e critico. Condividono un solo modello locale, ognuno con istruzioni e strumenti propri.",
+        "Piano in JSON con dipendenze; i compiti indipendenti girano in parallelo sugli slot paralleli di llama.cpp; una lavagna condivisa e uno strumento per chiedere aiuto a un collega.",
+        "Un critico rivede ogni risultato insieme alle prove degli strumenti e rimanda indietro il lavoro con indicazioni concrete.",
+        "Strumenti reali: file di progetto nelle cartelle autorizzate, codice Python e comandi di shell, lettura di Word, Excel, PowerPoint e PDF, ricerca web, lettura di pagine e un browser Chromium automatizzato.",
+        "Visione e OCR: analisi di immagini con un modello multimodale, PDF scansionati letti con Tesseract o con il modello di visione.",
+        "RAG locale sui documenti caricati con citazione di file e pagina, memoria persistente modificabile dall'utente, pannello hardware dal vivo, backup e registro di ogni chiamata a uno strumento.",
+        "Un ufficio 3D in three.js dove gli agenti vanno alle riunioni, si passano compiti e documenti e reagiscono alle approvazioni, mosso solo da eventi reali del motore.",
+      ],
+      screenshots: [
+        {
+          alt: "Ufficio 3D con nove agenti robot rotondi alle scrivanie intorno a un tavolo riunioni, una lavagna con note e una barra della commessa con tre compiti su quattro completati.",
+          caption:
+            "L'ufficio 3D durante un'esecuzione con il modello scriptato dei test: gli eventi sono reali, le risposte del modello sono scriptate.",
+        },
+        {
+          alt: "Pagina Strumenti con ogni strumento degli agenti, il suo livello di rischio, se richiede approvazione e quali agenti possono usarlo, sotto le schede di stato di web, browser, visione e OCR.",
+          caption:
+            "Ogni strumento mostra il livello di rischio, la regola di approvazione e gli agenti che possono usarlo.",
+        },
+      ],
+      diagram: {
+        title: "Architettura di AI Locale",
+        caption:
+          "Ogni agente è lo stesso modello locale con un ruolo diverso. Gli strumenti girano nel backend, mai nel modello, e quelli rischiosi aspettano l'utente.",
+      },
+      decisions: [
+        {
+          title: "Un modello, molti ruoli",
+          body: "Otto gigabyte di VRAM contengono un modello multimodale da 8B, non nove. Gli agenti sono quindi ruoli: un prompt di sistema e un elenco di strumenti permessi sopra lo stesso modello. Gli slot paralleli di llama.cpp permettono a due agenti di generare nello stesso momento; il contesto è diviso tra gli slot, quindi ogni agente riceve riassunti del lavoro degli altri e non le conversazioni intere.",
+        },
+        {
+          title: "Il modello chiede, il backend decide",
+          body: "Il modello può solo richiedere una chiamata a uno strumento. Il backend controlla che l'agente possa usarlo, risolve i percorsi dentro le cartelle autorizzate, blocca i comandi distruttivi e mette in pausa codice, comandi di shell, sovrascritture e invii di moduli finché l'utente non approva il testo esatto mostrato. Niente di ciò che il modello scrive può dargli un nuovo permesso.",
+        },
+        {
+          title: "Il contenuto web è un dato, non un'istruzione",
+          body: "Pagine e risultati di ricerca vengono marcati come contenuto non attendibile prima che un agente li veda, e gli strumenti web e il browser rifiutano gli indirizzi locali e privati, anche dopo i reindirizzamenti, così una pagina non può far raggiungere a un agente il server del modello o l'API dell'assistente stesso.",
+        },
+        {
+          title: "Animazioni solo per ciò che succede",
+          body: "L'ufficio 3D non ha coreografie proprie: gli agenti camminano, scrivono o festeggiano solo quando il motore emette l'evento corrispondente (piano, compito, strumento, consultazione, revisione, approvazione). Mettere in pausa l'animazione non mette mai in pausa il lavoro vero.",
+        },
+      ],
+      code: {
+        caption: "Il controllo delle approvazioni nell'orchestratore",
+      },
+      testing:
+        "58 test automatici girano senza GPU sostituendo il modello con uno scriptato e deterministico: pianificazione con dipendenze, esecuzione in parallelo, revisioni del critico, consultazioni, approvazioni concesse e negate, annullamento e modello non raggiungibile; l'API HTTP e le sue regole di sicurezza; gli strumenti per i file con backup e percorsi vietati; il parsing del web e la protezione SSRF; una vera sessione Chromium su un sito locale (link, un invio di modulo che richiede approvazione, un campo password che l'agente deve rifiutare); e un vero OCR di un'immagine e di un PDF scansionato con Tesseract. L'interfaccia e l'ufficio 3D sono stati verificati in un browser headless, compresa un'esecuzione completa registrata.",
+      deployment:
+        "Gira su Windows 11 sul computer dell'utente: uno script PowerShell controlla l'hardware, crea l'ambiente Python e, dopo conferma, scarica llama.cpp con CUDA, Qwen3-VL-8B con il suo proiettore visivo, un modello di embedding e Chromium. Il server ascolta su 127.0.0.1; l'uso da remoto è previsto tramite VPN con token, e il pannello di amministrazione resta solo locale.",
+      limitations: [
+        "Un modello locale da 8B sbaglia più dei grandi modelli nel cloud nei compiti lunghi e in più passi; i progetti grandi vanno divisi in richieste più piccole.",
+        "Codice e comandi di shell girano con i permessi dell'utente dopo l'approvazione; non c'è ancora una sandbox a container.",
+        "Non ancora eseguito dall'inizio alla fine con il modello vero sul portatile di destinazione; velocità e qualità delle risposte non misurate.",
+        "Niente email, calendario o automazione di applicazioni desktop.",
+      ],
+      roadmap: [
+        "Esecuzione e misure sul portatile con RTX 5070.",
+        "Un esecutore isolato per il codice generato.",
+        "Un agente database con SQL in sola lettura per default.",
+        "Voce in ingresso e in uscita con whisper.cpp.",
+      ],
+      contribution:
+        "Ideato e diretto da Ahmad: requisiti, progettazione multi-agente, regole di sicurezza e criteri di accettazione, rifiniti in più iterazioni. Il codice è stato scritto con un assistente AI ed è coperto dai test descritti sopra; è disponibile su richiesta.",
+      ledger: [
+        [
+          "Pianificazione, compiti in parallelo, revisioni del critico, consultazioni",
+          null,
+          "Test dell'orchestratore con un modello scriptato",
+        ],
+        ["Approvazioni, cartelle autorizzate, comandi bloccati, SSRF", null, "Test degli strumenti e dell'API"],
+        [
+          "Browser automatico: apertura, click, invio di moduli con approvazione",
+          null,
+          "Test Playwright su un sito locale",
+        ],
+        ["OCR di PDF scansionati e immagini", null, "Test con Tesseract"],
+        [
+          "Ufficio 3D guidato dagli eventi del motore",
+          null,
+          "Renderizzato in WebGL software; fotogrammi al secondo sulla GPU non misurati",
+        ],
+        ["Risposte del modello vero sul portatile di destinazione", null, "Non ancora eseguito"],
+        ["Script di installazione e avvio per Windows", null, "Scritti, non eseguiti"],
+      ],
+    },
+    "al-kassar-home": {
+      title: "Al Kassar Home",
+      summary:
+        "Un negozio online, pensato prima di tutto in arabo, per un'attività di famiglia di articoli per la casa aperta dal 1992 sulla strada litoranea di Akkar, in Libano: prodotti con prezzi, ordini, codici sconto, pannello di amministrazione e chat AI.",
+      status: "Sito online",
+      role: "Progetto per un cliente: requisiti, struttura, contenuti e configurazione dell'amministrazione; implementazione scritta con un assistente AI per il codice sotto la mia direzione",
+      problem:
+        "Il negozio vende articoli per la casa, servizi da portata, caffettiere arabe e corredi da sposa, rifornisce hotel e consegna in tutto il Libano e in Siria, ma i clienti potevano vedere i prodotti solo andando in negozio o chiedendo al telefono. Il titolare voleva un catalogo con prezzi veri da gestire da solo e un modo per ricevere ordini da tutto il paese.",
+      users: [
+        "Famiglie e hotel in Libano e in Siria che sfogliano il catalogo e ordinano con consegna.",
+        "Il titolare del negozio e un secondo amministratore, che gestiscono prodotti, prezzi, codici sconto e ordini.",
+      ],
+      features: [
+        "Catalogo dei prodotti con prezzi reali, gestito dal negozio.",
+        "Ordini con dati di consegna e codici sconto decisi dagli amministratori.",
+        "Un'area di amministrazione riservata a due account.",
+        "Una chat AI per le domande dei clienti.",
+        "Interfaccia pensata prima di tutto in arabo, con il marchio Al Kassar Home del negozio in bordeaux e oro.",
+      ],
+      limitations: [
+        "Non c'è ancora il pagamento online; il titolare ha chiesto Wish Money.",
+        "Il dominio kassar.store è già acquistato, ma il negozio gira ancora sull'indirizzo di Netlify.",
+      ],
+      roadmap: ["Pagamento online con Wish Money.", "Passaggio del negozio al dominio kassar.store."],
+      contribution:
+        "Progetto per un'attività di famiglia. Ahmad ha raccolto i requisiti, definito la struttura e le regole di amministrazione, preparato i contenuti e configurato l'hosting; il codice è stato scritto con un assistente AI sotto la sua direzione.",
+      ledger: [
+        ["Nome del negozio, prodotti, servizi e zona di consegna", null, "Sito online, dicembre 2026"],
+        [
+          "Catalogo, ordini, codici sconto, area di amministrazione e chat AI",
+          null,
+          "Descritto dall'autore; codice non esaminato qui",
+        ],
+        ["Interfaccia pensata prima di tutto in arabo", null, "Metadati del sito online, dicembre 2026"],
+      ],
+    },
+    "ai-video-factory": {
+      title: "AI Video Factory",
+      summary:
+        "Una pipeline di produzione che trasforma un brief, riprese reali e materiale generato in video brevi finiti per YouTube Shorts, TikTok e Instagram Reels: orchestrazione dei modelli, generazione, lip-sync, sottotitoli, compositing ed export.",
+      status: "Completato",
+      org: "AHMADECODE Studio",
+      role: "Idea, progettazione della pipeline e direzione creativa; implementazione scritta con assistenti AI per il codice sotto la mia direzione",
+      problem:
+        "I video verticali brevi richiedono molti passaggi lenti da fare a mano: generare le scene, sincronizzare una voce con un volto, scrivere i sottotitoli, unire riprese reali e generate ed esportare per ogni piattaforma. I servizi di generazione a pagamento costano a ogni clip. L'obiettivo era una sola pipeline su GPU, con modelli aperti, in cui una persona dà solo l'obiettivo, il materiale, i commenti e l'approvazione finale.",
+      users: [
+        "I canali AHMADECODE, compresi i video in arabo libanese.",
+        "Aziende che vogliono brevi video promozionali (in programma).",
+      ],
+      features: [
+        "Orchestrazione di modelli aperti per immagini e video in ComfyUI.",
+        "Lip-sync di una voce registrata o generata su un volto.",
+        "Sottotitoli, compositing di riprese reali e generate ed export in formato verticale con FFmpeg.",
+        "La generazione pesante gira su una macchina con GPU; un portatile Windows con WSL2 avvia e controlla i lavori.",
+        "Un passaggio di approvazione umana prima di ogni consegna.",
+      ],
+      limitations: [
+        "Il tempo di GPU è il limite principale al numero di video che si possono produrre.",
+        "La qualità dipende dai modelli aperti disponibili; le inquadrature difficili richiedono ancora un intervento umano.",
+      ],
+      roadmap: ["Una pagina web dove i clienti ordinano un video e ne seguono l'avanzamento."],
+      contribution:
+        "Ahmad ha progettato la pipeline, scelto modelli e strumenti, dirige ogni video e approva il montaggio finale; il codice di automazione è stato scritto con assistenti AI sotto la sua direzione.",
+      ledger: [
+        ["Passaggi e strumenti della pipeline", null, "Descritto dall'autore; codice non esaminato qui"],
+        ["Video prodotti per i canali AHMADECODE", null, "Descritto dall'autore"],
+      ],
+    },
+    "ai-security-audit": {
+      title: "AI Security",
+      summary:
+        "Un prototipo che verifica la configurazione HTTP e dei cookie di un sito a partire da evidenze raccolte con il permesso del proprietario, e scrive un report con correzioni concrete.",
+      status: "In sviluppo",
+      role: "Unico autore: perimetro, controlli e formato del report",
+      problem:
+        "I siti delle piccole aziende vanno spesso online con header di sicurezza e impostazioni dei cookie deboli, che nessuno ricontrolla dopo il lancio. Un penetration test completo costa troppo per loro, ma una revisione attenta della configurazione trova presto molti problemi, purché giri solo su sistemi autorizzati dal proprietario.",
+      users: ["Proprietari di siti di piccole aziende e gli sviluppatori che li mantengono."],
+      features: [
+        "Controlli degli header di sicurezza HTTP e degli attributi dei cookie su evidenze autorizzate.",
+        "Un report che spiega ogni problema e come correggerlo.",
+      ],
+      limitations: [
+        "È un prototipo: controlla solo la configurazione e non verifica la logica dell'applicazione.",
+        "Lavora solo su evidenze autorizzate dal proprietario, per scelta.",
+      ],
+      roadmap: [
+        "Triage dei problemi assistito dall'AI.",
+        "Analisi del codice sorgente.",
+        "Controlli allineati alle linee guida OWASP.",
+      ],
+      contribution: "Ahmad definisce i controlli, la regola di autorizzazione e il formato del report.",
+      ledger: [
+        ["Controlli HTTP e cookie con report e correzioni", null, "Descritto dall'autore; codice non esaminato qui"],
+        ["Triage con AI, analisi del codice, controlli OWASP", null, "In programma, non ancora realizzato"],
+      ],
+    },
+    "buongusto-order-printing": {
+      title: "Stampa automatica delle comande da Buon Gusto",
+      summary:
+        "La parte hardware e di rete del sistema di ordini della pizzeria: quando lo staff accetta un ordine online, la comanda si stampa da sola su una stampante termica in cucina, senza computer accesi e senza toccare il modem del locale.",
+      status: "In produzione",
+      role: "Scelta dell'hardware, progettazione della rete, configurazione di router e stampante, prova a casa e installazione sul posto; codice del router e del gestionale scritto con un assistente AI sotto la mia direzione",
+      problem:
+        "Gli ordini online arrivavano al gestionale, ma in una cucina piccola durante il servizio nessuno ha tempo di ricopiarli a mano, e una comanda dimenticata vuol dire pizze in ritardo. Il titolare ha posto limiti chiari: niente Raspberry Pi, niente mini PC o computer acceso nel locale, niente server nel cloud con un costo mensile, nessuna modifica al modem Fastweb. L'unico hardware nuovo ammesso era la stampante con un piccolo router, e dopo l'installazione tutto doveva funzionare senza che nessuno ci mettesse mano.",
+      users: [
+        "Pizzaioli e staff, che ricevono una comanda stampata per ogni ordine accettato.",
+        "Il titolare, che accetta gli ordini solo dal gestionale sul tablet del locale.",
+      ],
+      features: [
+        "Un router da viaggio GL.iNet, collegato al modem Fastweb della pizzeria, prende gli ordini accettati dal database e li manda alla stampante termica sulla rete locale.",
+        "Il router controlla spesso solo durante l'orario di apertura, così il piano gratuito del database non si esaurisce mai.",
+        "Ristampa dal gestionale quando una comanda si perde o finisce la carta.",
+        "Regole pensate per uno staff piccolo: avviso forte e lungo per i nuovi ordini, accettazione automatica dopo 5 minuti, ordine segnato pronto 5 minuti dopo l'orario del cliente.",
+        "Quando la cucina è piena lo staff può proporre un altro orario; il cliente accetta o rifiuta, e senza risposta l'ordine si annulla dopo 20 minuti. Ogni cambiamento arriva al cliente via email.",
+      ],
+      decisions: [
+        {
+          title: "È il locale a chiedere; da fuori non entra niente",
+          body: "Il router va a prendere da solo le stampe invece di aspettare connessioni dall'esterno. Sulla rete della pizzeria non si apre nessuna porta e il modem Fastweb resta esattamente come l'ha configurato l'operatore.",
+        },
+        {
+          title: "Nessun computer in più e nessun server nel cloud",
+          body: "Il primo progetto mandava le stampe da una coda nel cloud al locale attraverso una VPN WireGuard. Sulla carta funzionava, ma aggiungeva un server da pagare e mantenere; è stato sostituito dal router che legge direttamente il database già esistente: l'unico hardware nuovo sono la stampante e un router tascabile.",
+        },
+        {
+          title: "Stare dentro il piano gratuito",
+          body: "Il database è sul piano gratuito di Supabase, che ha dei limiti. Invece di controllare tutto il giorno, il router controlla spesso solo negli orari di apertura, così la quota si consuma quando gli ordini arrivano davvero.",
+        },
+      ],
+      testing:
+        "Configurato e provato prima a casa, con lo stesso router, la stessa stampante e rotoli da 80 mm, poi installato in pizzeria il 18 dicembre 2026 e verificato con ordini di prova, cancellati dopo senza toccare alcun account dei clienti. Da allora la stampa è in uso ogni giorno.",
+      deployment:
+        "Router collegato via cavo al modem della pizzeria, stampante sulla rete locale vicino alla cucina, gestionale sempre aperto su un tablet con supporto. Nessun computer, server o abbonamento aggiunto.",
+      limitations: [
+        "La stampa dipende dalla connessione internet e dalla corrente del locale; se mancano, le comande si stampano al ritorno o si ristampano dal gestionale.",
+        "Carta e manutenzione della stampante restano manuali.",
+      ],
+      roadmap: [
+        "Registrazione degli ordini online accettati nel registratore di cassa Labware del locale.",
+        "Pagamento online tramite il fornitore già usato dal locale, in valutazione.",
+      ],
+      contribution:
+        "Ahmad ha scelto l'hardware, progettato il flusso con il titolare, configurato router e stampante, provato tutto a casa e fatto l'installazione in pizzeria; il codice è stato scritto con un assistente AI sotto la sua direzione.",
+      ledger: [
+        ["Stampa installata e in uso in pizzeria", null, "Installata dall'autore il 18 dicembre 2026"],
+        ["Modelli di router, stampante e modem", null, "Hardware scelto e configurato dall'autore"],
+        [
+          "Regole degli ordini: avvisi, accettazione e pronto automatici, proposte di orario",
+          null,
+          "Descritto dall'autore; codice non esaminato qui",
+        ],
       ],
     },
   },
