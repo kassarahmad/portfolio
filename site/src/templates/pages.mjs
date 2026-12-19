@@ -131,6 +131,40 @@ function topStack(projects, n = 16) {
     .map(([x]) => x);
 }
 
+/** Hero terminal. Readable as static text without JavaScript; site.js makes it interactive. */
+function terminal({ t, lang, profile, skillGroups, projects }) {
+  const tt = t.home.term;
+  const data = {
+    s: tt,
+    whoami: [profile.name, profile.location, profile.role, profile.availability],
+    projects: projects.filter((p) => p.slug).map((p) => [p.title, link(lang, `/projects/${p.slug}/`)]),
+    skills: skillGroups.map((g) => [g.title, g.items.map((i) => i[0])]),
+    contact: [
+      [t.home.labels.email, profile.email, `mailto:${profile.email}`],
+      [t.home.labels.phone, profile.phone, `tel:${profile.phone.replaceAll(" ", "")}`],
+      [t.home.labels.github, profile.github.replace("https://", ""), profile.github],
+    ],
+  };
+  return html`<div class="term" role="region" aria-label="${tt.label}" data-term="${JSON.stringify(data)}">
+    <div class="term-bar" aria-hidden="true"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title" dir="ltr">${tt.title}</span></div>
+    <div class="term-body" dir="auto">
+      <p class="tl cmd"><span class="pr" aria-hidden="true">$</span> whoami</p>
+      <p class="tl out" dir="auto">${profile.name} · ${profile.location}</p>
+      <p class="tl out dim" dir="auto">${profile.availability}</p>
+      <p class="tl hint js-only" dir="auto">${tt.hint}</p>
+    </div>
+    <canvas class="term-game" width="480" height="240" hidden aria-hidden="true"></canvas>
+    <div class="term-input" hidden>
+      <span class="pr" aria-hidden="true">$</span>
+      <label class="sr-only" for="term-in">${tt.input}</label>
+      <input id="term-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="60" />
+    </div>
+    <div class="term-chips" hidden>
+      ${tt.chips.map(([cmd, label]) => html`<button type="button" class="term-chip" data-cmd="${cmd}">${label}</button>`)}
+    </div>
+  </div>`;
+}
+
 export function homePage(ctx) {
   const { t, lang, profile, skillGroups, experience, education, certifications, projects } = ctx;
   const featured = projects.filter((p) => p.featured);
@@ -150,20 +184,17 @@ export function homePage(ctx) {
           <p class="availability"><span class="dot" aria-hidden="true"></span>${profile.availability}</p>
         </div>
         <div class="hero-grid">
-          <h1 class="mega" dir="ltr"><span class="l1">${first}</span> <span class="l2">${rest.join(" ")}<span class="period" aria-hidden="true">.</span></span></h1>
-          <div class="mosaic">
-            <span class="tile t-sun" aria-hidden="true"></span>
-            <span class="tile t-arch" aria-hidden="true"></span>
-            <figure class="tile t-photo">
-              <picture>
-                <source srcset="/ahmad-kassar.webp" type="image/webp" />
-                <img class="portrait" src="/ahmad-kassar.jpg" width="224" height="249" fetchpriority="high" decoding="async" alt="${t.home.portraitAlt}" />
-              </picture>
-            </figure>
-            <span class="tile t-quarter" aria-hidden="true"></span>
-            <span class="tile t-stripes" aria-hidden="true"></span>
-            <span class="tile t-ring" aria-hidden="true"></span>
+          <div class="hero-left">
+            <h1 class="mega" dir="ltr"><span class="l1">${first}</span> <span class="l2">${rest.join(" ")}<span class="period" aria-hidden="true">.</span></span></h1>
+            ${terminal(ctx)}
           </div>
+          <figure class="portrait-card">
+            <picture>
+              <source srcset="/ahmad-kassar-portrait.webp" type="image/webp" />
+              <img class="portrait" src="/ahmad-kassar-portrait.jpg" width="720" height="960" fetchpriority="high" decoding="async" alt="${t.home.portraitAlt}" />
+            </picture>
+            <figcaption class="sticker">${t.home.degree}</figcaption>
+          </figure>
         </div>
         <div class="hero-foot">
           <p class="role">${profile.role}</p>

@@ -134,13 +134,11 @@
 
   // Header gets a hairline once the page has scrolled.
   const header = document.querySelector(".site-header");
-  const mosaic = document.querySelector(".mosaic");
   let ticking = false;
   const onScroll = () => {
     ticking = false;
     const y = window.scrollY;
     header?.classList.toggle("scrolled", y > 8);
-    if (mosaic && !calm && y < 1400) mosaic.style.setProperty("--sy", String(Math.round(y)));
   };
   window.addEventListener(
     "scroll",
@@ -190,5 +188,280 @@
       { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
     );
     revealables.forEach((el) => io.observe(el));
+  }
+
+  // ---- Hero terminal: a few commands and a small game of Snake.
+  const term = document.querySelector(".term[data-term]");
+  if (term) {
+    let D = null;
+    try {
+      D = JSON.parse(term.dataset.term);
+    } catch {
+      /* stays static */
+    }
+    const body = term.querySelector(".term-body");
+    const input = term.querySelector("#term-in");
+    const inputRow = term.querySelector(".term-input");
+    const chips = term.querySelector(".term-chips");
+    const canvas = term.querySelector(".term-game");
+    if (D && body && input && canvas) {
+      const S = D.s;
+      const fill = (tpl, k, v) => tpl.replace(`{${k}}`, v);
+      const line = (parts, cls = "out") => {
+        const p = document.createElement("p");
+        p.className = `tl ${cls}`;
+        p.dir = "auto";
+        for (const part of [].concat(parts)) {
+          if (typeof part === "string") p.append(part);
+          else if (part.b) {
+            const b = document.createElement("b");
+            b.textContent = part.b;
+            p.append(b);
+          } else if (part.a) {
+            const a = document.createElement("a");
+            a.href = part.href;
+            a.textContent = part.a;
+            if (/^https?:/.test(part.href)) a.rel = "noopener";
+            p.append(a);
+          }
+        }
+        body.append(p);
+        return p;
+      };
+      const echo = (text) => {
+        const p = line(text, "cmd");
+        const pr = document.createElement("span");
+        pr.className = "pr";
+        pr.setAttribute("aria-hidden", "true");
+        pr.textContent = "$ ";
+        p.prepend(pr);
+      };
+      const scroll = () => {
+        body.scrollTop = body.scrollHeight;
+      };
+      const aliases = S.aliases || {};
+
+      const commands = {
+        help() {
+          for (const [c, d] of S.help) line([{ b: c.padEnd(12, " ") }, d]);
+        },
+        whoami() {
+          const [name, place, role, avail] = D.whoami;
+          line([{ b: name }, ` · ${place}`]);
+          line(role, "dim");
+          line(avail, "ok");
+        },
+        projects() {
+          line(fill(S.projectsIntro, "n", String(D.projects.length)), "dim");
+          D.projects.forEach(([title, href], i) =>
+            line([{ b: String(i + 1).padStart(2, "0") + "  " }, { a: title, href }]),
+          );
+        },
+        open(arg) {
+          const n = parseInt(arg, 10);
+          const p = D.projects[n - 1];
+          if (!p) return line(fill(S.badNumber, "n", arg || "?"), "err");
+          line(fill(S.opening, "title", p[0]), "ok");
+          setTimeout(() => (location.href = p[1]), 450);
+        },
+        skills() {
+          for (const [title, items] of D.skills) {
+            line({ b: title });
+            line(items.join(" · "), "dim");
+          }
+        },
+        contact() {
+          for (const [label, value, href] of D.contact) line([`${label}: `, { a: value, href }]);
+        },
+        clear() {
+          body.textContent = "";
+        },
+        play() {
+          startGame();
+        },
+      };
+
+      const run = (raw) => {
+        const text = raw.trim();
+        if (!text) return;
+        echo(text);
+        const [word, ...rest] = text.split(/\s+/);
+        const key = word.toLowerCase();
+        const name = commands[key] ? key : aliases[key] || aliases[word];
+        if (name && commands[name]) commands[name](rest.join(" "));
+        else line(fill(S.unknown, "cmd", word), "err");
+        scroll();
+      };
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          run(input.value);
+          input.value = "";
+        }
+      });
+      chips?.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-cmd]");
+        if (!b) return;
+        // Show the word in the page's language; aliases map it to the command.
+        const word = b.textContent.replace("▶", "").trim();
+        run(commands[word] || aliases[word] ? word : b.dataset.cmd);
+      });
+      body.addEventListener("click", () => {
+        if (window.getSelection()?.toString()) return;
+        input.focus({ preventScroll: true });
+      });
+      inputRow.hidden = false;
+      if (chips) chips.hidden = false;
+
+      // ---- Snake
+      const ctx = canvas.getContext("2d");
+      const COLS = 24;
+      const ROWS = 12;
+      let snake;
+      let dir;
+      let nextDir;
+      let food;
+      let score;
+      let timer = null;
+      let over = false;
+      const css = (v) => getComputedStyle(term).getPropertyValue(v).trim();
+      const place = () => {
+        do food = { x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * ROWS) };
+        while (snake.some((s) => s.x === food.x && s.y === food.y));
+      };
+      const draw = () => {
+        const cw = canvas.width / COLS;
+        const ch = canvas.height / ROWS;
+        ctx.fillStyle = "#0b1118";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(255,255,255,0.04)";
+        for (let x = 0; x < COLS; x++)
+          for (let y = 0; y < ROWS; y++) if ((x + y) % 2) ctx.fillRect(x * cw, y * ch, cw, ch);
+        ctx.fillStyle = css("--t-hi") || "#f3c867";
+        ctx.beginPath();
+        ctx.arc(food.x * cw + cw / 2, food.y * ch + ch / 2, Math.min(cw, ch) * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+        snake.forEach((s, i) => {
+          ctx.fillStyle = i === 0 ? css("--t-pr") || "#ff8a63" : css("--t-ok") || "#5fd0a6";
+          ctx.fillRect(s.x * cw + 1.5, s.y * ch + 1.5, cw - 3, ch - 3);
+        });
+        ctx.fillStyle = "#e9e2d6";
+        ctx.font = `${Math.round(ch * 0.7)}px ui-monospace, monospace`;
+        ctx.textAlign = "right";
+        ctx.fillText(`${S.score} ${score}`, canvas.width - 8, ch * 0.85);
+        if (over) {
+          ctx.fillStyle = "rgba(11,17,24,0.72)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#e9e2d6";
+          ctx.textAlign = "center";
+          ctx.font = `${Math.round(ch * 1.4)}px ui-monospace, monospace`;
+          ctx.fillText(String(score), canvas.width / 2, canvas.height / 2 + ch * 0.5);
+        }
+      };
+      const step = () => {
+        dir = nextDir;
+        const head = { x: (snake[0].x + dir.x + COLS) % COLS, y: (snake[0].y + dir.y + ROWS) % ROWS };
+        if (snake.some((s) => s.x === head.x && s.y === head.y)) {
+          over = true;
+          clearInterval(timer);
+          timer = null;
+          line(fill(S.gameOver, "n", String(score)), "err");
+          scroll();
+          draw();
+          return;
+        }
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) {
+          score++;
+          place();
+          clearInterval(timer);
+          timer = setInterval(step, Math.max(70, 150 - score * 4));
+        } else snake.pop();
+        draw();
+      };
+      const resize = () => {
+        const w = Math.round(canvas.getBoundingClientRect().width * (window.devicePixelRatio || 1));
+        if (w > 0) {
+          canvas.width = w;
+          canvas.height = Math.round(w / 2);
+        }
+      };
+      const startGame = () => {
+        canvas.hidden = false;
+        resize();
+        snake = [
+          { x: 6, y: 6 },
+          { x: 5, y: 6 },
+          { x: 4, y: 6 },
+        ];
+        dir = nextDir = { x: 1, y: 0 };
+        score = 0;
+        over = false;
+        place();
+        draw();
+        clearInterval(timer);
+        timer = setInterval(step, 150);
+        line(S.gameStart, "ok");
+        scroll();
+        canvas.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+      };
+      const stopGame = () => {
+        clearInterval(timer);
+        timer = null;
+        if (!canvas.hidden) {
+          canvas.hidden = true;
+          line(S.quit, "dim");
+          scroll();
+        }
+      };
+      const turn = (x, y) => {
+        if (x === -dir.x && y === -dir.y) return;
+        nextDir = { x, y };
+      };
+      const KEYS = {
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        w: [0, -1],
+        s: [0, 1],
+        a: [-1, 0],
+        d: [1, 0],
+      };
+      document.addEventListener("keydown", (e) => {
+        if (canvas.hidden) return;
+        if (e.key === "Escape") return stopGame();
+        if (over && (e.key === " " || e.key === "Enter") && document.activeElement !== input) {
+          e.preventDefault();
+          return startGame();
+        }
+        const k = KEYS[e.key] || (document.activeElement !== input && KEYS[e.key.toLowerCase()]);
+        if (k && timer) {
+          e.preventDefault();
+          turn(k[0], k[1]);
+        }
+      });
+      let touch = null;
+      canvas.addEventListener("pointerdown", (e) => {
+        touch = { x: e.clientX, y: e.clientY };
+        if (over) startGame();
+      });
+      canvas.addEventListener("pointerup", (e) => {
+        if (!touch || !timer) return;
+        const dx = e.clientX - touch.x;
+        const dy = e.clientY - touch.y;
+        touch = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+        if (Math.abs(dx) > Math.abs(dy)) turn(Math.sign(dx), 0);
+        else turn(0, Math.sign(dy));
+      });
+      window.addEventListener("resize", () => {
+        if (!canvas.hidden && snake) {
+          resize();
+          draw();
+        }
+      });
+    }
   }
 })();

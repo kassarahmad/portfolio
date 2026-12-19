@@ -31,6 +31,7 @@ export function layout({ site, t, lang, page, body }) {
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
         <title>${title}</title>
         <meta name="description" content="${page.description}" />
         <meta name="author" content="${site.name}" />
