@@ -11,7 +11,7 @@ export const buongusto = {
   status: "Live in production",
   categories: ["full-stack", "backend", "frontend", "ai"],
   period: "2026",
-  role: "Developer: database, edge functions, web app, deployment",
+  role: "Developer: database, edge functions, web app, deployment, and the kitchen printing hardware and network",
   stack: [
     "Supabase Postgres 17",
     "PL/pgSQL",
@@ -22,6 +22,8 @@ export const buongusto = {
     "Web Push (VAPID)",
     "Brevo email",
     "Netlify",
+    "GL.iNet GL-MT300N-V2 (OpenWrt)",
+    "80 mm thermal printer",
   ],
   links: [{ label: "Live site", url: "https://buongustoaspio.it/" }],
   featured: true,
@@ -38,6 +40,8 @@ export const buongusto = {
     "Push notifications and branded emails at every status change; push alerts to staff for new orders and support requests.",
     "Products marked out of stock automatically when an ingredient they use runs out, or switched off for a single day.",
     "An assistant that answers questions about the menu, allergens, delivery and the customer's own recent orders, and a button to talk to a person.",
+    "Automatic kitchen tickets: when staff accept an order, a GL.iNet router connected to the shop's Fastweb modem collects it from the database and prints it on a thermal printer on the local network, with no computer left on. Tickets can be reprinted from the back-office.",
+    "Rules for a small staff: a loud, long alert for new orders, automatic acceptance after 5 minutes, order marked ready 5 minutes after the customer's time, and alternative times proposed to the customer when the kitchen is full (cancelled after 20 minutes without an answer).",
   ],
   diagram: {
     id: "bg",
@@ -99,6 +103,10 @@ export const buongusto = {
       title: "Paying for AI without being abused",
       body: "Each request is limited per caller (25 per hour, keyed by a salted hash of the IP so raw addresses aren't stored) and globally (500 per day), using a counter table in Postgres so limits hold across function instances. Requests only come from the site's own origins, and conversation history is trimmed to the last 8 messages with length caps.",
     },
+    {
+      title: "Printing without a computer in the shop",
+      body: "The owner ruled out a Raspberry Pi, a mini PC, a cloud server with a monthly bill and any change to the Fastweb modem. A first design sent print jobs from a cloud queue through a WireGuard VPN; it was replaced by a pocket router that fetches jobs from the existing database itself, so no port is opened on the shop's network and the only new hardware is the router and the printer. The router polls often only in opening hours, to stay within Supabase's free plan.",
+    },
   ],
   code: {
     caption: "Allowed status transitions, from set_order_status as deployed (excerpt)",
@@ -122,7 +130,7 @@ end if;`,
   testing:
     "The project has no automated test suite yet. During this review I checked the live schema, RLS policies and function definitions read-only, and ran Supabase's security advisor. Adding tests is the first roadmap item below.",
   deployment:
-    "The web app is a single `index.html` deployed to Netlify by upload, served on buongustoaspio.it with one redirect rule and three header rules. Database changes are Supabase migrations (21 so far); edge functions are deployed to Supabase with secrets held as environment variables.",
+    "The web app is a single `index.html` deployed to Netlify by upload, served on buongustoaspio.it with one redirect rule and three header rules. Database changes are Supabase migrations (21 so far); edge functions are deployed to Supabase with secrets held as environment variables. Kitchen printing: router cabled to the shop's modem, thermal printer on the local network, back-office always open on a tablet on a stand; set up and tested at home first, then installed in the pizzeria.",
   review: {
     privateCount: 5,
     public: [
@@ -133,13 +141,13 @@ end if;`,
   limitations: [
     "No automated tests or CI; releases are manual uploads.",
     "No online payment: customers pay at the counter or to the rider.",
-    "The kitchen ticket printer is planned but not connected yet.",
+    "Ticket printing depends on the shop's internet connection and power; missed tickets are reprinted from the back-office.",
   ],
   roadmap: [
     "Database tests for `place_order` and `set_order_status` (pgTAP or a Node test runner against a local Supabase).",
     "A CI pipeline with secret scanning and automatic checks before each release.",
     "Squash the migration history into a clean baseline.",
-    "Kitchen printer integration for accepted orders.",
+    "Recording accepted online orders in the shop's Labware cash register.",
   ],
   contribution:
     "Developed by Ahmad: the site footer and the assistant's own instructions credit him as developer, deployments come from his Netlify account, and his CV lists earlier order-management work for the same operating company.",
@@ -160,6 +168,11 @@ end if;`,
     ["Push and email notifications on order changes", "source", "notify-order edge function"],
     ["Customer-facing pages, ordering steps, payment options", "live", "buongustoaspio.it"],
     ["Frontend framework", "unknown", "Not determinable without the app source"],
+    [
+      "Automatic kitchen printing with router and thermal printer, in daily use",
+      "author",
+      "Installed by the author in the pizzeria",
+    ],
   ],
 };
 

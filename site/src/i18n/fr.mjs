@@ -103,7 +103,7 @@ export default {
         "Conception et réalisation de la plateforme de commande et du back-office de la Pizzeria Buon Gusto : Supabase Postgres avec 14 tables, row-level security sur chaque table, prix calculés côté serveur, machine à états des commandes imposée par la base, stock, créneaux et zones de livraison.",
         "Ajout d'un assistant OpenAI qui ne répond qu'à partir du menu, du stock et des commandes en temps réel, avec modèle de secours et limites contre les abus ; notifications push et e-mail à chaque changement d'état ; chat en direct qui passe le client à l'équipe.",
         "Réalisation du site et de l'espace client de Prontix (connexion Google et e-mail, envoi de documents, questions payées en crédits sur les documents du client) et du site de Stepvia en anglais, français et arabe.",
-        "Installation de l'impression automatique des commandes dans la pizzeria : une imprimante thermique sur le réseau local et un routeur GL.iNet branché au modem Fastweb du local qui imprime les commandes acceptées sans ordinateur allumé ; testée d'abord à domicile, utilisée chaque jour depuis décembre 2026.",
+        "Installation de l'impression automatique des commandes dans la pizzeria : une imprimante thermique sur le réseau local et un routeur GL.iNet branché au modem Fastweb du local qui imprime les commandes acceptées sans ordinateur allumé ; testée d'abord à domicile et utilisée chaque jour.",
       ],
     },
     {
@@ -236,7 +236,7 @@ export default {
       summary:
         "Commande en ligne, back-office pour l'équipe et un assistant IA pour une pizzeria au feu de bois à Aspio, près d'Ancône, en ligne sur son propre domaine.",
       status: "En production",
-      role: "Développeur : base de données, edge functions, application web, déploiement",
+      role: "Développeur : base de données, edge functions, application web, déploiement, ainsi que le matériel et le réseau d'impression en cuisine",
       problem:
         "La pizzeria prenait les commandes par téléphone et WhatsApp pendant un créneau du soir court et chargé. Elle voulait que les clients commandent depuis leur téléphone à emporter, sur place ou en livraison, voient si la commande était acceptée et obtiennent des réponses sur le menu sans appeler, tandis que l'équipe disposait d'un espace séparé pour gérer commandes, menu, stock et livraisons.",
       users: [
@@ -250,6 +250,8 @@ export default {
         "Notifications push et e-mails aux couleurs de la pizzeria à chaque changement d'état ; alertes push à l'équipe pour les nouvelles commandes et les demandes d'aide.",
         "Produits marqués épuisés automatiquement quand un ingrédient manque, ou désactivés pour une seule journée.",
         "Un assistant qui répond sur le menu, les allergènes, la livraison et les dernières commandes du client, avec un bouton pour parler à une personne.",
+        "Tickets de cuisine automatiques : quand l'équipe accepte une commande, un routeur GL.iNet branché au modem Fastweb du local la récupère dans la base de données et l'imprime sur une imprimante thermique du réseau local, sans ordinateur allumé. Les tickets peuvent être réimprimés depuis le back-office.",
+        "Des règles pour une petite équipe : alerte forte et longue pour les nouvelles commandes, acceptation automatique après 5 minutes, commande marquée prête 5 minutes après l'heure du client, et horaires alternatifs proposés au client quand la cuisine est pleine (annulation après 20 minutes sans réponse).",
       ],
       diagram: {
         title: "Architecture de Buon Gusto : application web, services Supabase, prestataires externes",
@@ -281,12 +283,16 @@ export default {
           title: "Payer l'IA sans subir d'abus",
           body: "Chaque requête est limitée par appelant (25 par heure, identifié par un hachage salé de l'IP pour ne pas stocker les adresses) et globalement (500 par jour), avec une table de compteurs dans Postgres pour que les limites tiennent entre instances de la fonction. Les requêtes ne viennent que des origines du site, et l'historique de conversation est réduit aux 8 derniers messages, avec des limites de longueur.",
         },
+        {
+          title: "Imprimer sans ordinateur dans le local",
+          body: "Le propriétaire a exclu un Raspberry Pi, un mini PC, un serveur cloud facturé chaque mois et toute modification du modem Fastweb. Une première conception envoyait les impressions d'une file dans le cloud à travers un VPN WireGuard ; elle a été remplacée par un routeur de poche qui va chercher lui-même les impressions dans la base de données existante : aucun port n'est ouvert sur le réseau du local et le seul matériel nouveau est le routeur et l'imprimante. Le routeur interroge souvent seulement aux heures d'ouverture, pour rester dans l'offre gratuite de Supabase.",
+        },
       ],
       code: { caption: "Transitions d'état autorisées, extrait de set_order_status en production" },
       testing:
         "Le projet n'a pas encore de suite de tests automatisés. Pour cette revue, j'ai vérifié en lecture seule le schéma, les politiques RLS et les définitions des fonctions en production, et lancé le conseiller de sécurité de Supabase. Ajouter des tests est le premier point de la feuille de route ci-dessous.",
       deployment:
-        "L'application web est un unique `index.html` envoyé sur Netlify, servi sur buongustoaspio.it avec une règle de redirection et trois règles d'en-têtes. Les changements de base sont des migrations Supabase (21 à ce jour) ; les edge functions sont déployées sur Supabase avec les secrets en variables d'environnement.",
+        "L'application web est un unique `index.html` envoyé sur Netlify, servi sur buongustoaspio.it avec une règle de redirection et trois règles d'en-têtes. Les changements de base sont des migrations Supabase (21 à ce jour) ; les edge functions sont déployées sur Supabase avec les secrets en variables d'environnement. Impression en cuisine : routeur relié par câble au modem du local, imprimante thermique sur le réseau local, back-office toujours ouvert sur une tablette avec support ; configurée et testée d'abord à domicile, puis installée dans la pizzeria.",
       review: {
         public: [
           "L'historique des migrations contient des migrations initiales répétées, ce qui complique plus que nécessaire la reconstruction de la base à partir de zéro.",
@@ -296,13 +302,13 @@ export default {
       limitations: [
         "Pas de tests automatisés ni de CI ; les mises en ligne sont des envois manuels.",
         "Pas de paiement en ligne : les clients paient au comptoir ou au livreur.",
-        "L'imprimante de bons de cuisine est prévue mais pas encore branchée.",
+        "L'impression des tickets dépend de la connexion internet et du courant du local ; les tickets manqués sont réimprimés depuis le back-office.",
       ],
       roadmap: [
         "Tests de base de données pour `place_order` et `set_order_status` (pgTAP ou un lanceur de tests Node sur un Supabase local).",
         "Une chaîne CI avec recherche de secrets et contrôles automatiques avant chaque mise en ligne.",
         "Fusionner l'historique des migrations en une base propre.",
-        "Intégration de l'imprimante de cuisine pour les commandes acceptées.",
+        "Enregistrement des commandes en ligne acceptées dans la caisse enregistreuse Labware du local.",
       ],
       contribution:
         "Développé par Ahmad : le pied de page du site et les instructions de l'assistant le désignent comme développeur, les déploiements partent de son compte Netlify, et son CV mentionne un travail antérieur de gestion des commandes pour la même société.",
@@ -323,6 +329,11 @@ export default {
         ["Notifications push et e-mail aux changements de commande", L, "Edge function notify-order"],
         ["Pages clients, étapes de commande, moyens de paiement", L, "buongustoaspio.it"],
         ["Framework du frontend", L, "Impossible à déterminer sans le code de l'application"],
+        [
+          "Impression automatique en cuisine avec routeur et imprimante thermique, utilisée chaque jour",
+          L,
+          "Installée par l'auteur dans la pizzeria",
+        ],
       ],
     },
     slotbook: {
@@ -1157,63 +1168,6 @@ export default {
       ledger: [
         ["Contrôles HTTP et cookies avec rapport et corrections", null, "Décrit par l'auteur ; code non relu ici"],
         ["Tri par IA, analyse du code, contrôles OWASP", null, "Prévu, pas encore réalisé"],
-      ],
-    },
-    "buongusto-order-printing": {
-      title: "Impression automatique des commandes chez Buon Gusto",
-      summary:
-        "Le volet matériel et réseau du système de commande de la pizzeria : quand l'équipe accepte une commande en ligne, le ticket s'imprime tout seul sur une imprimante thermique en cuisine, sans ordinateur allumé et sans toucher au modem du local.",
-      status: "En production",
-      role: "Choix du matériel, conception du réseau, configuration du routeur et de l'imprimante, test à domicile et installation sur place ; code du routeur et du back-office écrit avec un assistant IA de programmation sous ma direction",
-      problem:
-        "Les commandes en ligne arrivaient dans le back-office, mais dans une petite cuisine en plein service personne n'a le temps de les recopier, et un ticket oublié, ce sont des pizzas en retard. Le propriétaire a fixé des limites claires : pas de Raspberry Pi, pas de mini PC ni d'ordinateur allumé dans le local, pas de serveur cloud facturé chaque mois, aucune modification du modem Fastweb. Le seul matériel nouveau autorisé était l'imprimante et un petit routeur, et après l'installation tout devait tourner sans intervention.",
-      users: [
-        "Les pizzaïolos et l'équipe, qui reçoivent un ticket imprimé pour chaque commande acceptée.",
-        "Le propriétaire, qui n'accepte les commandes que depuis le back-office sur la tablette du local.",
-      ],
-      features: [
-        "Un routeur de voyage GL.iNet, branché au modem Fastweb de la pizzeria, récupère les commandes acceptées dans la base de données et les envoie à l'imprimante thermique sur le réseau local.",
-        "Le routeur vérifie souvent uniquement pendant les heures d'ouverture, pour ne jamais épuiser l'offre gratuite de la base de données.",
-        "Réimpression depuis le back-office quand un ticket se perd ou que le papier manque.",
-        "Des règles pensées pour une petite équipe : alerte forte et longue pour les nouvelles commandes, acceptation automatique après 5 minutes, commande marquée prête 5 minutes après l'heure du client.",
-        "Quand la cuisine est pleine, l'équipe peut proposer un autre horaire ; le client accepte ou refuse, et sans réponse la commande est annulée au bout de 20 minutes. Chaque changement est envoyé au client par e-mail.",
-      ],
-      decisions: [
-        {
-          title: "C'est le local qui demande ; rien n'entre de l'extérieur",
-          body: "Le routeur va chercher lui-même les impressions au lieu d'attendre des connexions venues de l'extérieur. Aucun port n'est ouvert sur le réseau de la pizzeria et le modem Fastweb reste exactement tel que l'opérateur l'a configuré.",
-        },
-        {
-          title: "Pas d'ordinateur en plus ni de serveur cloud",
-          body: "La première conception envoyait les impressions d'une file dans le cloud vers le local à travers un VPN WireGuard. Elle fonctionnait sur le papier mais ajoutait un serveur à payer et à maintenir ; elle a été remplacée par le routeur qui lit directement la base de données existante : le seul matériel nouveau est l'imprimante et un routeur de poche.",
-        },
-        {
-          title: "Rester dans l'offre gratuite",
-          body: "La base de données est sur l'offre gratuite de Supabase, qui a des limites. Au lieu d'interroger toute la journée, le routeur interroge souvent seulement aux heures d'ouverture, et le quota est consommé quand les commandes arrivent vraiment.",
-        },
-      ],
-      testing:
-        "Configuré et testé d'abord à domicile, avec le même routeur, la même imprimante et des rouleaux de 80 mm, puis installé dans la pizzeria le 18 décembre 2026 et vérifié avec des commandes de test, supprimées ensuite sans toucher aux comptes clients. L'impression est utilisée chaque jour depuis.",
-      deployment:
-        "Routeur relié par câble au modem de la pizzeria, imprimante sur le réseau local près de la cuisine, back-office toujours ouvert sur une tablette avec support. Aucun ordinateur, serveur ou abonnement ajouté.",
-      limitations: [
-        "L'impression dépend de la connexion internet et du courant du local ; en cas de coupure, les tickets s'impriment au retour ou sont réimprimés depuis le back-office.",
-        "Le papier et l'entretien de l'imprimante restent manuels.",
-      ],
-      roadmap: [
-        "Enregistrement des commandes en ligne acceptées dans la caisse enregistreuse Labware du local.",
-        "Paiement en ligne via le prestataire déjà utilisé par le local, à l'étude.",
-      ],
-      contribution:
-        "Ahmad a choisi le matériel, conçu le flux avec le propriétaire, configuré le routeur et l'imprimante, tout testé à domicile et réalisé l'installation dans la pizzeria ; le code a été écrit avec un assistant IA de programmation sous sa direction.",
-      ledger: [
-        ["Impression installée et utilisée dans la pizzeria", null, "Installée par l'auteur le 18 décembre 2026"],
-        ["Modèles du routeur, de l'imprimante et du modem", null, "Matériel choisi et configuré par l'auteur"],
-        [
-          "Règles des commandes : alertes, acceptation et « prête » automatiques, propositions d'horaire",
-          null,
-          "Décrit par l'auteur ; code non relu ici",
-        ],
       ],
     },
   },

@@ -112,7 +112,7 @@ export const experience = [
       "Designed and built the ordering platform and back-office for Pizzeria Buon Gusto: Supabase Postgres with 14 tables, row-level security on every table, server-side pricing, an order state machine enforced in the database, stock, delivery slots and zones.",
       "Added an OpenAI assistant that answers only from live menu, stock and order data, with model fallback and abuse limits; Web Push and email notifications on every order change; live chat handing customers over to staff.",
       "Built the Prontix site and client area (Google and email sign-in, document upload, credit-metered questions over customers' documents) and the Stepvia site in English, French and Arabic.",
-      "Installed the automatic order printing in the pizzeria: a thermal printer on the local network and a GL.iNet router on the shop's Fastweb modem that prints accepted orders with no computer left on; tested at home first, in daily use since December 2026.",
+      "Installed the automatic order printing in the pizzeria: a thermal printer on the local network and a GL.iNet router on the shop's Fastweb modem that prints accepted orders with no computer left on; tested at home first and in daily use.",
     ],
   },
   {

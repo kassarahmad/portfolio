@@ -103,7 +103,7 @@ export default {
         "Ho progettato e realizzato la piattaforma di ordini e il gestionale della Pizzeria Buon Gusto: Supabase Postgres con 14 tabelle, row-level security su ogni tabella, prezzi calcolati sul server, una macchina a stati degli ordini imposta dal database, magazzino, fasce orarie e zone di consegna.",
         "Ho aggiunto un assistente OpenAI che risponde solo da menu, magazzino e ordini in tempo reale, con modello di riserva e limiti contro gli abusi; notifiche push ed email a ogni cambio di stato; chat live che passa il cliente allo staff.",
         "Ho realizzato il sito e l'area clienti di Prontix (accesso con Google ed email, caricamento documenti, domande a credito sui documenti del cliente) e il sito di Stepvia in inglese, francese e arabo.",
-        "Ho installato la stampa automatica delle comande in pizzeria: una stampante termica sulla rete locale e un router GL.iNet sul modem Fastweb del locale che stampa gli ordini accettati senza computer accesi; provata prima a casa, in uso ogni giorno da dicembre 2026.",
+        "Ho installato la stampa automatica delle comande in pizzeria: una stampante termica sulla rete locale e un router GL.iNet sul modem Fastweb del locale che stampa gli ordini accettati senza computer accesi; provata prima a casa e in uso ogni giorno.",
       ],
     },
     {
@@ -232,7 +232,7 @@ export default {
       summary:
         "Ordini online, gestionale per lo staff e un assistente AI per una pizzeria con forno a legna ad Aspio, Ancona, online sul proprio dominio.",
       status: "In produzione",
-      role: "Sviluppatore: database, edge function, web app, deploy",
+      role: "Sviluppatore: database, edge function, web app, deploy, e hardware e rete per la stampa in cucina",
       problem:
         "La pizzeria riceveva gli ordini al telefono e su WhatsApp in una fascia serale breve e affollata. Volevano che i clienti potessero ordinare dal telefono per ritiro, al tavolo o con consegna, vedere se l'ordine era stato accettato e avere risposte sul menu senza chiamare, mentre lo staff aveva un'area separata per gestire ordini, menu, magazzino e consegne.",
       users: [
@@ -246,6 +246,8 @@ export default {
         "Notifiche push ed email con il marchio della pizzeria a ogni cambio di stato; avvisi push allo staff per nuovi ordini e richieste di assistenza.",
         "Prodotti segnati come finiti automaticamente quando un ingrediente si esaurisce, o disattivati per un solo giorno.",
         "Un assistente che risponde su menu, allergeni, consegne e sugli ultimi ordini del cliente, con un pulsante per parlare con una persona.",
+        "Comande automatiche in cucina: quando lo staff accetta un ordine, un router GL.iNet collegato al modem Fastweb del locale lo prende dal database e lo stampa su una stampante termica sulla rete locale, senza computer accesi. Le comande si possono ristampare dal gestionale.",
+        "Regole per uno staff piccolo: avviso forte e lungo per i nuovi ordini, accettazione automatica dopo 5 minuti, ordine segnato pronto 5 minuti dopo l'orario del cliente e orari alternativi proposti al cliente quando la cucina è piena (annullamento dopo 20 minuti senza risposta).",
       ],
       diagram: {
         title: "Architettura di Buon Gusto: app nel browser, servizi Supabase, fornitori esterni",
@@ -277,12 +279,16 @@ export default {
           title: "Pagare l'AI senza subire abusi",
           body: "Ogni richiesta è limitata per chiamante (25 all'ora, identificato da un hash con sale dell'IP, così gli indirizzi non vengono salvati) e a livello globale (500 al giorno), con una tabella di contatori in Postgres così i limiti valgono tra istanze diverse della funzione. Le richieste arrivano solo dalle origini del sito, e la cronologia della conversazione è ridotta agli ultimi 8 messaggi con limiti di lunghezza.",
         },
+        {
+          title: "Stampare senza un computer nel locale",
+          body: "Il titolare ha escluso Raspberry Pi, mini PC, server nel cloud con costo mensile e qualsiasi modifica al modem Fastweb. Un primo progetto mandava le stampe da una coda nel cloud attraverso una VPN WireGuard; è stato sostituito da un router tascabile che va a prendere da solo le stampe dal database esistente, così sulla rete del locale non si apre nessuna porta e l'unico hardware nuovo sono il router e la stampante. Il router controlla spesso solo negli orari di apertura, per restare nel piano gratuito di Supabase.",
+        },
       ],
       code: { caption: "Transizioni di stato consentite, da set_order_status in produzione (estratto)" },
       testing:
         "Il progetto non ha ancora una suite di test automatici. Per questa revisione ho controllato in sola lettura schema, policy RLS e definizioni delle funzioni in produzione, ed eseguito il security advisor di Supabase. Aggiungere test è la prima voce della roadmap qui sotto.",
       deployment:
-        "La web app è un unico `index.html` caricato su Netlify, servito su buongustoaspio.it con una regola di redirect e tre regole di header. Le modifiche al database sono migrazioni Supabase (21 finora); le edge function sono pubblicate su Supabase con i segreti come variabili d'ambiente.",
+        "La web app è un unico `index.html` caricato su Netlify, servito su buongustoaspio.it con una regola di redirect e tre regole di header. Le modifiche al database sono migrazioni Supabase (21 finora); le edge function sono pubblicate su Supabase con i segreti come variabili d'ambiente. Stampa in cucina: router collegato via cavo al modem del locale, stampante termica sulla rete locale, gestionale sempre aperto su un tablet con supporto; configurata e provata prima a casa, poi installata in pizzeria.",
       review: {
         public: [
           "La cronologia delle migrazioni contiene migrazioni iniziali ripetute, il che rende più difficile del dovuto ricostruire il database da zero.",
@@ -292,13 +298,13 @@ export default {
       limitations: [
         "Nessun test automatico né CI; i rilasci sono caricamenti manuali.",
         "Nessun pagamento online: i clienti pagano alla cassa o al rider.",
-        "La stampante per le comande è prevista ma non ancora collegata.",
+        "La stampa delle comande dipende dalla connessione internet e dalla corrente del locale; le comande perse si ristampano dal gestionale.",
       ],
       roadmap: [
         "Test sul database per `place_order` e `set_order_status` (pgTAP o un test runner Node su un Supabase locale).",
         "Una pipeline CI con scansione dei segreti e controlli automatici prima di ogni rilascio.",
         "Compattare la cronologia delle migrazioni in una base pulita.",
-        "Integrazione della stampante di cucina per gli ordini accettati.",
+        "Registrazione degli ordini online accettati nel registratore di cassa Labware del locale.",
       ],
       contribution:
         "Sviluppato da Ahmad: il footer del sito e le istruzioni dell'assistente lo indicano come sviluppatore, i deploy partono dal suo account Netlify e il suo CV riporta un precedente lavoro di gestione ordini per la stessa società.",
@@ -319,6 +325,11 @@ export default {
         ["Notifiche push ed email ai cambi di stato", L, "Edge function notify-order"],
         ["Pagine per i clienti, passi dell'ordine, metodi di pagamento", L, "buongustoaspio.it"],
         ["Framework del frontend", L, "Non determinabile senza il codice dell'app"],
+        [
+          "Stampa automatica in cucina con router e stampante termica, in uso ogni giorno",
+          L,
+          "Installata dall'autore in pizzeria",
+        ],
       ],
     },
     slotbook: {
@@ -1136,63 +1147,6 @@ export default {
       ledger: [
         ["Controlli HTTP e cookie con report e correzioni", null, "Descritto dall'autore; codice non esaminato qui"],
         ["Triage con AI, analisi del codice, controlli OWASP", null, "In programma, non ancora realizzato"],
-      ],
-    },
-    "buongusto-order-printing": {
-      title: "Stampa automatica delle comande da Buon Gusto",
-      summary:
-        "La parte hardware e di rete del sistema di ordini della pizzeria: quando lo staff accetta un ordine online, la comanda si stampa da sola su una stampante termica in cucina, senza computer accesi e senza toccare il modem del locale.",
-      status: "In produzione",
-      role: "Scelta dell'hardware, progettazione della rete, configurazione di router e stampante, prova a casa e installazione sul posto; codice del router e del gestionale scritto con un assistente AI sotto la mia direzione",
-      problem:
-        "Gli ordini online arrivavano al gestionale, ma in una cucina piccola durante il servizio nessuno ha tempo di ricopiarli a mano, e una comanda dimenticata vuol dire pizze in ritardo. Il titolare ha posto limiti chiari: niente Raspberry Pi, niente mini PC o computer acceso nel locale, niente server nel cloud con un costo mensile, nessuna modifica al modem Fastweb. L'unico hardware nuovo ammesso era la stampante con un piccolo router, e dopo l'installazione tutto doveva funzionare senza che nessuno ci mettesse mano.",
-      users: [
-        "Pizzaioli e staff, che ricevono una comanda stampata per ogni ordine accettato.",
-        "Il titolare, che accetta gli ordini solo dal gestionale sul tablet del locale.",
-      ],
-      features: [
-        "Un router da viaggio GL.iNet, collegato al modem Fastweb della pizzeria, prende gli ordini accettati dal database e li manda alla stampante termica sulla rete locale.",
-        "Il router controlla spesso solo durante l'orario di apertura, così il piano gratuito del database non si esaurisce mai.",
-        "Ristampa dal gestionale quando una comanda si perde o finisce la carta.",
-        "Regole pensate per uno staff piccolo: avviso forte e lungo per i nuovi ordini, accettazione automatica dopo 5 minuti, ordine segnato pronto 5 minuti dopo l'orario del cliente.",
-        "Quando la cucina è piena lo staff può proporre un altro orario; il cliente accetta o rifiuta, e senza risposta l'ordine si annulla dopo 20 minuti. Ogni cambiamento arriva al cliente via email.",
-      ],
-      decisions: [
-        {
-          title: "È il locale a chiedere; da fuori non entra niente",
-          body: "Il router va a prendere da solo le stampe invece di aspettare connessioni dall'esterno. Sulla rete della pizzeria non si apre nessuna porta e il modem Fastweb resta esattamente come l'ha configurato l'operatore.",
-        },
-        {
-          title: "Nessun computer in più e nessun server nel cloud",
-          body: "Il primo progetto mandava le stampe da una coda nel cloud al locale attraverso una VPN WireGuard. Sulla carta funzionava, ma aggiungeva un server da pagare e mantenere; è stato sostituito dal router che legge direttamente il database già esistente: l'unico hardware nuovo sono la stampante e un router tascabile.",
-        },
-        {
-          title: "Stare dentro il piano gratuito",
-          body: "Il database è sul piano gratuito di Supabase, che ha dei limiti. Invece di controllare tutto il giorno, il router controlla spesso solo negli orari di apertura, così la quota si consuma quando gli ordini arrivano davvero.",
-        },
-      ],
-      testing:
-        "Configurato e provato prima a casa, con lo stesso router, la stessa stampante e rotoli da 80 mm, poi installato in pizzeria il 18 dicembre 2026 e verificato con ordini di prova, cancellati dopo senza toccare alcun account dei clienti. Da allora la stampa è in uso ogni giorno.",
-      deployment:
-        "Router collegato via cavo al modem della pizzeria, stampante sulla rete locale vicino alla cucina, gestionale sempre aperto su un tablet con supporto. Nessun computer, server o abbonamento aggiunto.",
-      limitations: [
-        "La stampa dipende dalla connessione internet e dalla corrente del locale; se mancano, le comande si stampano al ritorno o si ristampano dal gestionale.",
-        "Carta e manutenzione della stampante restano manuali.",
-      ],
-      roadmap: [
-        "Registrazione degli ordini online accettati nel registratore di cassa Labware del locale.",
-        "Pagamento online tramite il fornitore già usato dal locale, in valutazione.",
-      ],
-      contribution:
-        "Ahmad ha scelto l'hardware, progettato il flusso con il titolare, configurato router e stampante, provato tutto a casa e fatto l'installazione in pizzeria; il codice è stato scritto con un assistente AI sotto la sua direzione.",
-      ledger: [
-        ["Stampa installata e in uso in pizzeria", null, "Installata dall'autore il 18 dicembre 2026"],
-        ["Modelli di router, stampante e modem", null, "Hardware scelto e configurato dall'autore"],
-        [
-          "Regole degli ordini: avvisi, accettazione e pronto automatici, proposte di orario",
-          null,
-          "Descritto dall'autore; codice non esaminato qui",
-        ],
       ],
     },
   },

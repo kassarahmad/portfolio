@@ -20,7 +20,7 @@ import {
 import * as base from "../src/content/profile.mjs";
 import { buongusto, hyperlean, prontix, stepvia } from "../src/content/existing-projects.mjs";
 import { abm, filiera, p14, unibridge } from "../src/content/academic-projects.mjs";
-import { ailocale, aisecurity, kassarhome, printing, videofactory } from "../src/content/recent-projects.mjs";
+import { ailocale, aisecurity, kassarhome, videofactory } from "../src/content/recent-projects.mjs";
 import { DEFAULT_LANG, LANGS, UI } from "../src/i18n/ui.mjs";
 import { localize } from "../src/i18n/localize.mjs";
 import it from "../src/i18n/it.mjs";
@@ -33,7 +33,6 @@ const OUT = path.join(ROOT, "dist");
 export const projects = [
   hyperlean,
   buongusto,
-  printing,
   unibridge,
   ailocale,
   prontix,
