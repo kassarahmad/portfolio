@@ -464,4 +464,110 @@
       });
     }
   }
+
+  // ---- AI assistant: a floating chat that answers questions about Ahmad.
+  const ai = document.querySelector("[data-ai]");
+  if (ai && window.fetch) {
+    let S = {};
+    try {
+      S = JSON.parse(ai.dataset.strings);
+    } catch {
+      /* keep defaults */
+    }
+    const url = ai.dataset.url;
+    const launch = ai.querySelector(".ai-launch");
+    const panel = ai.querySelector(".ai-panel");
+    const log = ai.querySelector(".ai-log");
+    const field = ai.querySelector("#ai-in");
+    const send = ai.querySelector(".ai-send");
+    const sugg = ai.querySelector(".ai-sugg");
+    const history = [];
+    let busy = false;
+
+    const bubble = (text, who, extra = "") => {
+      const p = document.createElement("p");
+      p.className = `ai-msg ${who} ${extra}`.trim();
+      p.dir = "auto";
+      // Plain text, with https links made clickable.
+      const parts = String(text).split(/(https:\/\/[^\s)]+)/g);
+      for (const part of parts) {
+        if (/^https:\/\//.test(part)) {
+          const a = document.createElement("a");
+          a.href = part.replace(/[.,;:]+$/, "");
+          a.textContent = a.href;
+          a.rel = "noopener";
+          p.append(a);
+        } else p.append(part);
+      }
+      log.append(p);
+      log.scrollTop = log.scrollHeight;
+      return p;
+    };
+    const setOpen = (open) => {
+      panel.hidden = !open;
+      launch.setAttribute("aria-expanded", String(open));
+      if (open) {
+        if (!log.childElementCount && S.hello) bubble(S.hello, "bot");
+        field.focus();
+      } else launch.focus();
+    };
+    const ask = async (q) => {
+      const text = q.trim().slice(0, 600);
+      if (!text || busy) return;
+      busy = true;
+      send.disabled = true;
+      if (sugg) sugg.hidden = true;
+      bubble(text, "me");
+      history.push({ role: "user", content: text });
+      const wait = bubble(S.thinking || "…", "bot", "typing");
+      try {
+        const r = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ lang: ai.dataset.lang, messages: history.slice(-8) }),
+        });
+        const data = await r.json().catch(() => ({}));
+        wait.remove();
+        if (r.ok && data.text) {
+          bubble(data.text, "bot");
+          history.push({ role: "assistant", content: data.text });
+        } else {
+          history.pop();
+          bubble(r.status === 429 ? S.rateLimited : S.error, "bot", "err");
+        }
+      } catch {
+        wait.remove();
+        history.pop();
+        bubble(S.error, "bot", "err");
+      }
+      busy = false;
+      send.disabled = false;
+    };
+
+    launch.addEventListener("click", () => setOpen(true));
+    ai.querySelector(".ai-close").addEventListener("click", () => setOpen(false));
+    send.addEventListener("click", () => {
+      ask(field.value);
+      field.value = "";
+    });
+    field.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        ask(field.value);
+        field.value = "";
+      }
+    });
+    field.addEventListener("input", () => {
+      field.style.height = "auto";
+      field.style.height = `${Math.min(field.scrollHeight, 120)}px`;
+    });
+    sugg?.addEventListener("click", (e) => {
+      const b = e.target.closest(".ai-q");
+      if (b) ask(b.textContent);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !panel.hidden) setOpen(false);
+    });
+    ai.hidden = false;
+  }
 })();

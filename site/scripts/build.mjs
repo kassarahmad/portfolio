@@ -87,6 +87,8 @@ export function siteConfig(env = process.env) {
     github: base.profile.github,
     url,
     repoUrl: env.REPO_URL || null,
+    // Public endpoint of the portfolio assistant (a Supabase Edge Function); not a secret.
+    assistantUrl: env.ASSISTANT_URL ?? "https://fossrpvnlpkqvutscwxp.supabase.co/functions/v1/ahmad-assistant",
   };
 }
 
@@ -217,7 +219,7 @@ export async function build({ env = process.env, out = OUT } = {}) {
     "style-src 'self'",
     "img-src 'self' data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self'${site.assistantUrl ? ` ${new URL(site.assistantUrl).origin}` : ""}`,
     "frame-ancestors 'none'",
     "base-uri 'none'",
     "form-action 'self'",

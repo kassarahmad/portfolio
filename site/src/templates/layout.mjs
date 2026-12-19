@@ -9,6 +9,38 @@ export const themeBootScript = THEME_BOOT;
  * page: { path (without language prefix, e.g. "/projects/"), title, description, ogType, jsonLd, noindex, alternates }
  * lang: language code, or null for the language-neutral root page.
  */
+const AVATAR = "/img/ahmad-avatar.webp";
+
+/** Floating AI assistant. Hidden until site.js runs; it talks to site.assistantUrl. */
+function assistant({ site, t, lang }) {
+  const a = t.home.assistant;
+  const strings = { ...a, error: a.error.replace("{email}", site.email) };
+  return html`<div class="ai" data-ai data-url="${site.assistantUrl}" data-lang="${lang}" data-strings="${JSON.stringify(strings)}" hidden>
+    <button class="ai-launch" type="button" aria-expanded="false" aria-controls="ai-panel">
+      <img src="${AVATAR}" width="96" height="96" alt="${a.avatarAlt}" />
+      <span>${a.open}</span>
+    </button>
+    <div class="ai-panel" id="ai-panel" role="dialog" aria-labelledby="ai-title" hidden>
+      <div class="ai-head">
+        <img src="${AVATAR}" width="96" height="96" alt="${a.avatarAlt}" />
+        <div>
+          <p class="ai-title" id="ai-title">${a.title}</p>
+          <p class="ai-sub">${a.subtitle}</p>
+        </div>
+        <button class="ai-close" type="button" aria-label="${a.close}">×</button>
+      </div>
+      <div class="ai-log" aria-live="polite"></div>
+      <div class="ai-sugg">${a.suggestions.map((q) => html`<button type="button" class="ai-q">${q}</button>`)}</div>
+      <div class="ai-input">
+        <label class="sr-only" for="ai-in">${a.placeholder}</label>
+        <textarea id="ai-in" rows="1" maxlength="600" placeholder="${a.placeholder}"></textarea>
+        <button class="ai-send" type="button" aria-label="${a.send}">↑</button>
+      </div>
+      <p class="ai-note">${a.note}</p>
+    </div>
+  </div>`;
+}
+
 export function layout({ site, t, lang, page, body }) {
   const meta = lang ? LANGS[lang] : LANGS.en;
   const title = page.title ? `${page.title} · ${site.name}` : `${site.name} · ${t.meta.homeTitle}`;
@@ -107,6 +139,7 @@ export function layout({ site, t, lang, page, body }) {
           </div>
         </header>
         <main id="main" tabindex="-1">${body}</main>
+        ${lang && site.assistantUrl ? assistant({ site, t, lang }) : ""}
         <footer class="site-footer">
           <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
           <div class="wrap footer-grid">
