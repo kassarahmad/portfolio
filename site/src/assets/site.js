@@ -570,4 +570,58 @@
     });
     ai.hidden = false;
   }
+
+  // ---- Technology band: moves by itself, and can be swiped or dragged by hand.
+  const band = document.querySelector(".marquee-track");
+  if (band) {
+    let paused = false;
+    let resumeAt = 0;
+    let pos = band.scrollLeft;
+    const half = () => band.scrollWidth / 2;
+    const hold = (ms) => {
+      paused = true;
+      resumeAt = performance.now() + ms;
+    };
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      if (paused && now > resumeAt) {
+        paused = false;
+        pos = band.scrollLeft;
+      }
+      if (!paused && !calm && half() > band.clientWidth) {
+        pos += dt * 0.04;
+        if (pos >= half()) pos -= half();
+        band.scrollLeft = pos;
+      }
+      requestAnimationFrame(tick);
+    };
+    // Keep the loop seamless when someone scrolls past either end by hand.
+    band.addEventListener(
+      "scroll",
+      () => {
+        if (!paused) return;
+        if (band.scrollLeft >= half()) band.scrollLeft -= half();
+        else if (band.scrollLeft <= 0) band.scrollLeft += half();
+      },
+      { passive: true },
+    );
+    ["touchstart", "wheel"].forEach((ev) => band.addEventListener(ev, () => hold(2500), { passive: true }));
+    // Mouse: drag to scroll.
+    let drag = null;
+    band.addEventListener("pointerdown", (e) => {
+      hold(2500);
+      if (e.pointerType === "mouse") drag = { x: e.clientX, left: band.scrollLeft };
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      band.scrollLeft = drag.left - (e.clientX - drag.x);
+      hold(2500);
+    });
+    window.addEventListener("pointerup", () => (drag = null));
+    band.addEventListener("mouseenter", () => hold(1e9));
+    band.addEventListener("mouseleave", () => hold(600));
+    requestAnimationFrame(tick);
+  }
 })();
